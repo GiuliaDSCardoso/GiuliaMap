@@ -628,7 +628,7 @@ export default function App() {
               className="flex items-center gap-3 p-2 rounded-2xl text-left cursor-pointer hover:bg-white/10 transition-colors"
             >
               <img
-                src="/art/giulia-avatar.jpg"
+                src={`${import.meta.env.BASE_URL}art/giulia-avatar.jpg`}
                 alt="Avatar pixel art da Giulia"
                 className="w-11 h-11 rounded-xl object-cover border-2 border-white/25 shrink-0"
               />
@@ -765,7 +765,7 @@ export default function App() {
               className="flex items-center gap-2 cursor-pointer text-left min-h-[44px] min-w-0"
             >
               <img
-                src="/art/giulia-avatar.jpg"
+                src={`${import.meta.env.BASE_URL}art/giulia-avatar.jpg`}
                 alt="Avatar da Giulia"
                 className="w-8 h-8 rounded-xl object-cover border border-[var(--border-strong)] shrink-0"
               />

@@ -86,7 +86,7 @@ export function ProfileView({
       <section className="card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <img
-            src="/art/giulia-avatar.jpg"
+            src={`${import.meta.env.BASE_URL}art/giulia-avatar.jpg`}
             alt="Avatar pixel art da Giulia"
             className="w-16 h-16 rounded-2xl object-cover border-2 border-[var(--accent-sage)]/40 shrink-0"
           />

@@ -195,7 +195,7 @@ export function FloatingPomodoro({
                 : lang === 'pt'
                   ? 'Pausa encerrada! Pronta para focar?'
                   : 'Break finished! Ready to focus?',
-              { icon: '/pwa-192.png' },
+              { icon: `${import.meta.env.BASE_URL}pwa-192.png` },
             )
           }
         } catch {

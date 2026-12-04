@@ -84,7 +84,7 @@ export function TodayView({
       <section className="card overflow-hidden">
         <div className="relative h-32 sm:h-44 bg-[var(--accent-sage-soft)]">
           <img
-            src="/art/sanctuary-banner.jpg"
+            src={`${import.meta.env.BASE_URL}art/sanctuary-banner.jpg`}
             alt=""
             className="w-full h-full object-cover object-bottom"
           />

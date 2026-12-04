@@ -792,7 +792,7 @@ export function LessonLabSection({
           <div className="rounded-2xl p-4 bg-[var(--accent-sage-soft)] border border-[var(--accent-sage)]/40 flex flex-col gap-3">
             <div className="flex items-center gap-3">
               <img
-                src="/art/giulia-avatar.jpg"
+                src={`${import.meta.env.BASE_URL}art/giulia-avatar.jpg`}
                 alt=""
                 className="w-11 h-11 rounded-xl object-cover border-2 border-[var(--accent-sage)]"
               />

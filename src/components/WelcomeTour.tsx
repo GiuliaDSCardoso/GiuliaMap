@@ -50,7 +50,7 @@ export function WelcomeTour({ open, onFinish }: WelcomeTourProps) {
         {/* Cozy banner header */}
         <div className="relative h-28 overflow-hidden bg-[var(--accent-sage-soft)]">
           <img
-            src="/art/sanctuary-banner.jpg"
+            src={`${import.meta.env.BASE_URL}art/sanctuary-banner.jpg`}
             alt=""
             className="w-full h-full object-cover object-center opacity-90"
           />
