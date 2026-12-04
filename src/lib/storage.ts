@@ -125,6 +125,7 @@ function hydrateState(parsed: Partial<ProgressState>): ProgressState {
     pageNotes: parsed.pageNotes && typeof parsed.pageNotes === 'object' ? parsed.pageNotes : {},
     pageDrawings:
       parsed.pageDrawings && typeof parsed.pageDrawings === 'object' ? parsed.pageDrawings : {},
+    studyDockPos: parsed.studyDockPos,
     scheduleConfig: {
       ...defaults.scheduleConfig,
       ...(parsed.scheduleConfig ?? {}),

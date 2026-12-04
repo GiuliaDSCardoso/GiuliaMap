@@ -924,6 +924,8 @@ export default function App() {
           pageHighlights={pageHighlights}
           pageNotebook={pageNotebook}
           pageStrokes={pageStrokes}
+          savedPos={progress.studyDockPos}
+          onSavePos={(studyDockPos) => setProgress((prev) => ({ ...prev, studyDockPos }))}
           onUpdateMeaning={handleUpdateHighlightMeaning}
           onAddHighlight={handleAddHighlight}
           onRemoveHighlight={handleRemoveHighlight}

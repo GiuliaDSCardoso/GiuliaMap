@@ -226,4 +226,5 @@ export interface ProgressState {
   highlights: PageHighlight[]
   pageNotes: Record<string, PageNotebookEntry>
   pageDrawings: Record<string, PenStroke[]>
+  studyDockPos?: { x: number; y: number }
 }
