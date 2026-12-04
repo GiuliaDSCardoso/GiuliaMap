@@ -20,6 +20,8 @@ import {
 import type { ProgressState } from '../content/types'
 import { formatDateBR, type ScheduledDay } from '../lib/scheduler'
 import { getGentleActivityStats } from '../lib/storage'
+import { t } from '../lib/i18n'
+import { GlossaryText } from './GlossaryContext'
 import { NextStepBanner } from './NextStepBanner'
 
 interface TodayViewProps {
@@ -101,12 +103,14 @@ export function TodayView({
         </div>
 
         <div className="px-5 pb-5 pt-1 flex flex-col gap-1">
-          <h1 className="text-2xl sm:text-3xl font-bold">
-            {todayEntry.isRecoveryWeek ? 'Semana de respiro' : 'Oi, Giulia! Sua missão de hoje'}
+          <h1 className="text-2xl sm:text-3xl">
+            {todayEntry.isRecoveryWeek
+              ? t(progress.language, 'recoveryWeek')
+              : t(progress.language, 'hiToday')}
           </h1>
-          <p className="text-xs sm:text-sm font-mono text-[var(--text-secondary)]">
+          <p className="meta-light text-xs text-[var(--text-secondary)]">
             {mainModule
-              ? `Passo ${currentPos + 1} de ${fullOrder.length}${nextModule ? ` · próximo: ${nextModule.id} — ${nextModule.titulo.split('(')[0].trim()}` : ''}`
+              ? `${progress.language === 'pt' ? 'Passo' : 'Step'} ${currentPos + 1}/${fullOrder.length}${nextModule ? ` · ${progress.language === 'pt' ? 'próximo' : 'next'}: ${nextModule.id} — ${nextModule.titulo.split('(')[0].trim()}` : ''}`
               : `Semana ${todayEntry.weekNumber} · Consolidação sem pressa`}
           </p>
         </div>
@@ -171,11 +175,13 @@ export function TodayView({
 
         <div>
           <h2 className="text-xl sm:text-2xl font-bold text-[var(--text-primary)]">
-            {todayEntry.mainTask.titulo}
+            <GlossaryText text={todayEntry.mainTask.titulo} />
           </h2>
-          <p className="text-sm sm:text-base text-[var(--text-secondary)] mt-2">
-            <strong className="text-[var(--text-primary)] font-semibold">Por quê:</strong>{' '}
-            {todayEntry.mainTask.porQueLinha}
+          <p className="text-base text-[var(--text-secondary)] mt-2">
+            <strong className="text-[var(--text-primary)] font-semibold">
+              {progress.language === 'pt' ? 'Por quê:' : 'Why:'}
+            </strong>{' '}
+            <GlossaryText text={todayEntry.mainTask.porQueLinha} />
           </p>
         </div>
 
@@ -247,7 +253,7 @@ export function TodayView({
             className="btn-secondary text-xs sm:text-sm"
           >
             <Timer className="w-4 h-4 text-[var(--accent-primary)] shrink-0" />
-            <span>Abrir Pomodoro</span>
+            <span>{t(progress.language, 'openFocus')}</span>
           </button>
         </div>
 

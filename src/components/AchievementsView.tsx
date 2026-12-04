@@ -37,6 +37,10 @@ export function AchievementsView({
     0,
   )
   const notesCount = Object.values(progress.learningNotes).filter((t) => t.trim().length > 0).length
+  const learnedGlossaryCount = Object.values(progress.glossaryStatus).filter((v) => v === 'learned').length
+  const labEntries = Object.values(progress.labProgress)
+  const labsSolvedCount = labEntries.filter((l) => l.editorSolved).length
+  const labsFirstTryCount = labEntries.filter((l) => l.editorFirstTry).length
   const stats = getGentleActivityStats(progress.activeDates)
 
   const trackADone = TRACKS.find((t) => t.id === 'A')!.modules.filter((m) =>
@@ -126,30 +130,43 @@ export function AchievementsView({
       {/* Gentle stats row */}
       <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="card p-4">
-          <p className="text-xs font-mono text-[var(--text-muted)]">Dias ativos (7d)</p>
+          <p className="meta-light text-[11px] text-[var(--text-muted)]">Pontos</p>
+          <p className="text-2xl font-bold font-mono text-[var(--accent-primary)] mt-1">
+            {progress.points}
+          </p>
+        </div>
+        <div className="card p-4">
+          <p className="meta-light text-[11px] text-[var(--text-muted)]">Dias ativos (7d)</p>
           <p className="text-2xl font-bold font-mono text-[var(--accent-sage)] mt-1">
             {stats.daysLast7}
           </p>
         </div>
         <div className="card p-4">
-          <p className="text-xs font-mono text-[var(--text-muted)]">Módulos feitos</p>
-          <p className="text-2xl font-bold font-mono text-[var(--text-primary)] mt-1">
-            {completedCount}/{ALL_MODULES.length}
-          </p>
-        </div>
-        <div className="card p-4">
-          <p className="text-xs font-mono text-[var(--text-muted)]">Blocos de foco</p>
-          <p className="text-2xl font-bold font-mono text-[var(--accent-primary)] mt-1">
-            {progress.pomodoroCount}
-          </p>
-        </div>
-        <div className="card p-4">
-          <p className="text-xs font-mono text-[var(--text-muted)]">Notas escritas</p>
+          <p className="meta-light text-[11px] text-[var(--text-muted)]">Artigos lidos</p>
           <p className="text-2xl font-bold font-mono text-[var(--accent-slate)] mt-1">
-            {notesCount}
+            {progress.articlesRead.length}
+          </p>
+        </div>
+        <div className="card p-4">
+          <p className="meta-light text-[11px] text-[var(--text-muted)]">Glossário</p>
+          <p className="text-2xl font-bold font-mono text-[var(--text-primary)] mt-1">
+            {learnedGlossaryCount}
           </p>
         </div>
       </section>
+
+      {labsSolvedCount > 0 && (
+        <section className="card-subtle p-4 text-sm text-[var(--text-primary)] flex flex-wrap items-center justify-between gap-2">
+          <span>
+            <strong>Evolução nos laboratórios:</strong> você concluiu {labsSolvedCount}{' '}
+            {labsSolvedCount === 1 ? 'laboratório' : 'laboratórios'} (acertou de primeira{' '}
+            {labsFirstTryCount} de {labsSolvedCount}).
+          </span>
+          <span className="font-mono text-xs text-[var(--accent-sage)]">
+            {notesCount} notas · {progress.pomodoroCount} Pomodoros
+          </span>
+        </section>
+      )}
 
       {/* Friendly empty state when zero badges unlocked yet */}
       {unlockedCount === 0 && (

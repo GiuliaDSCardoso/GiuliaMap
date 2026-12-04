@@ -1,7 +1,36 @@
-import type { ProgressState, ScheduleConfig } from '../content/types'
+import type {
+  FocusAudioPrefs,
+  PomodoroPrefs,
+  ProgressState,
+  ScheduleConfig,
+} from '../content/types'
 import { getTodayISO } from './scheduler'
 
 const STORAGE_KEY = 'giuliamap:progress:v1'
+
+export const DEFAULT_POMODORO_PREFS: PomodoroPrefs = {
+  focusMin: 25,
+  breakMin: 5,
+  soundId: 'sino',
+  volume: 0.7,
+  autoStartNoise: false,
+  corner: 'br',
+}
+
+export const DEFAULT_AUDIO_PREFS: FocusAudioPrefs = {
+  favorites: ['brown', 'rain'],
+  lastNoiseA: 'brown',
+  lastNoiseB: null,
+  volumeA: 0.45,
+  volumeB: 0.35,
+  savedPlaylists: [
+    { id: 'sp-lofi', name: 'lofi beats (Spotify)', playlistId: '37i9dQZF1DWWQRwui0ExPn' },
+    { id: 'sp-deep', name: 'Deep Focus (Spotify)', playlistId: '37i9dQZF1DWZeKCadgRdKQ' },
+    { id: 'sp-cafe', name: 'lofi cafe (Spotify)', playlistId: '37i9dQZF1DX9RwfGbeGQwP' },
+    { id: 'sp-brain', name: 'Brain Food (Spotify)', playlistId: '37i9dQZF1DWXLeA8Omikj7' },
+  ],
+  activePlaylistId: '37i9dQZF1DWWQRwui0ExPn',
+}
 
 export function createDefaultProgress(): ProgressState {
   return {
@@ -12,6 +41,19 @@ export function createDefaultProgress(): ProgressState {
     pomodoroCount: 0,
     tourSeen: false,
     dismissedTips: [],
+    language: 'pt',
+    points: 0,
+    glossaryStatus: {},
+    glossarySeen: [],
+    customGlossary: [],
+    articlesRead: [],
+    labProgress: {},
+    pomodoroPrefs: { ...DEFAULT_POMODORO_PREFS },
+    focusAudioPrefs: {
+      ...DEFAULT_AUDIO_PREFS,
+      favorites: [...DEFAULT_AUDIO_PREFS.favorites],
+      savedPlaylists: [...DEFAULT_AUDIO_PREFS.savedPlaylists],
+    },
     scheduleConfig: {
       startDate: getTodayISO(),
       weekdayHours: 2,
@@ -39,6 +81,30 @@ export function loadProgress(): ProgressState {
       pomodoroCount: typeof parsed.pomodoroCount === 'number' ? parsed.pomodoroCount : 0,
       tourSeen: Boolean(parsed.tourSeen),
       dismissedTips: Array.isArray(parsed.dismissedTips) ? parsed.dismissedTips : [],
+      language: parsed.language === 'en' ? 'en' : 'pt',
+      points: typeof parsed.points === 'number' ? parsed.points : 0,
+      glossaryStatus:
+        parsed.glossaryStatus && typeof parsed.glossaryStatus === 'object'
+          ? parsed.glossaryStatus
+          : {},
+      glossarySeen: Array.isArray(parsed.glossarySeen) ? parsed.glossarySeen : [],
+      customGlossary: Array.isArray(parsed.customGlossary) ? parsed.customGlossary : [],
+      articlesRead: Array.isArray(parsed.articlesRead) ? parsed.articlesRead : [],
+      labProgress:
+        parsed.labProgress && typeof parsed.labProgress === 'object' ? parsed.labProgress : {},
+      pomodoroPrefs: {
+        ...defaults.pomodoroPrefs,
+        ...(parsed.pomodoroPrefs ?? {}),
+      },
+      focusAudioPrefs: {
+        ...defaults.focusAudioPrefs,
+        ...(parsed.focusAudioPrefs ?? {}),
+        savedPlaylists:
+          Array.isArray(parsed.focusAudioPrefs?.savedPlaylists) &&
+          parsed.focusAudioPrefs.savedPlaylists.length > 0
+            ? parsed.focusAudioPrefs.savedPlaylists
+            : defaults.focusAudioPrefs.savedPlaylists,
+      },
       scheduleConfig: {
         ...defaults.scheduleConfig,
         ...(parsed.scheduleConfig ?? {}),
@@ -81,7 +147,7 @@ export function getGentleActivityStats(activeDates: string[]): {
 export function exportProgressJSON(state: ProgressState): void {
   const payload = {
     app: 'GiuliaMap',
-    version: 1,
+    version: 2,
     exportedAt: new Date().toISOString(),
     data: state,
   }
@@ -102,6 +168,8 @@ export function parseImportedProgress(jsonText: string): ProgressState {
   }
   const defaults = createDefaultProgress()
   return {
+    ...defaults,
+    ...source,
     completedModules: Array.isArray(source.completedModules)
       ? source.completedModules.filter((x): x is string => typeof x === 'string')
       : [],
@@ -114,9 +182,14 @@ export function parseImportedProgress(jsonText: string): ProgressState {
     activeDates: Array.isArray(source.activeDates)
       ? source.activeDates.filter((x): x is string => typeof x === 'string')
       : [],
-    pomodoroCount: typeof source.pomodoroCount === 'number' ? source.pomodoroCount : 0,
-    tourSeen: typeof source.tourSeen === 'boolean' ? source.tourSeen : true,
-    dismissedTips: Array.isArray(source.dismissedTips) ? source.dismissedTips : [],
+    pomodoroPrefs: {
+      ...defaults.pomodoroPrefs,
+      ...(source.pomodoroPrefs as Partial<PomodoroPrefs> | undefined),
+    },
+    focusAudioPrefs: {
+      ...defaults.focusAudioPrefs,
+      ...(source.focusAudioPrefs as Partial<FocusAudioPrefs> | undefined),
+    },
     scheduleConfig: {
       ...defaults.scheduleConfig,
       ...(source.scheduleConfig as Partial<ScheduleConfig> | undefined),

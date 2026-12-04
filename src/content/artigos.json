@@ -1,0 +1,947 @@
+[
+  {
+    "id": "art-a1-1",
+    "moduleId": "A1",
+    "titulo": "HTML: A good basis for accessibility",
+    "fonte": "MDN Web Docs",
+    "ano": 2025,
+    "tempoMin": 12,
+    "nivel": "facil",
+    "comecePorEste": true,
+    "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Accessibility/HTML",
+    "verificadoEm": "2026-12-04",
+    "porQueLerPt": "Mostra com exemplos diretos por que trocar divs clicáveis por tags nativas resolve metade da acessibilidade sozinha.",
+    "porQueLerEn": "Shows with clear examples why native HTML tags solve half of accessibility automatically.",
+    "pontosPt": [
+      "Tags como <button>, <a> e <header> já entregam foco de teclado e nome acessível prontos no navegador.",
+      "Usar títulos na ordem certa (h1 → h2 → h3) funciona como índice falado para quem usa leitor de tela.",
+      "Textos de link devem fazer sentido sozinhos (evite 'Clique aqui'; prefira 'Baixar relatório')."
+    ],
+    "pontosEn": [
+      "Native elements like <button>, <a>, and <header> ship with keyboard support and semantics built in.",
+      "Ordered headings (h1 to h3) act like a spoken table of contents for screen reader users.",
+      "Link labels should make sense out of context instead of vague 'Click here' text."
+    ],
+    "palavrasUteis": [
+      { "word": "keyboard focus", "meaningPt": "foco do teclado (onde o Tab está)" },
+      { "word": "semantic", "meaningPt": "com significado claro para máquinas e pessoas" },
+      { "word": "screen reader", "meaningPt": "leitor de tela (lê a página em voz alta)" },
+      { "word": "heading", "meaningPt": "título de seção (h1, h2, h3)" },
+      { "word": "meaningful", "meaningPt": "que faz sentido / tem significado real" }
+    ]
+  },
+  {
+    "id": "art-a1-2",
+    "moduleId": "A1",
+    "titulo": "Semantics and navigating content",
+    "fonte": "web.dev (Google)",
+    "ano": 2024,
+    "tempoMin": 10,
+    "nivel": "medio",
+    "url": "https://web.dev/articles/semantics-and-screen-readers",
+    "verificadoEm": "2026-12-04",
+    "porQueLerPt": "Explica como o navegador constrói a Árvore de Acessibilidade que os leitores de tela realmente escutam.",
+    "porQueLerEn": "Explains how browsers build the Accessibility Tree that assistive tools read aloud.",
+    "pontosPt": [
+      "O navegador transforma seu HTML em uma Árvore de Acessibilidade separada, contendo papel, nome e estado de cada elemento.",
+      "Atributos como <label for=...> conectam visual e voz, aumentando também a área clicável do campo.",
+      "Imagens puramente decorativas devem ter alt=\"\" vazio para não poluir a leitura em voz alta."
+    ],
+    "pontosEn": [
+      "Browsers turn your HTML into an Accessibility Tree carrying each element’s role, name, and state.",
+      "Connecting <label> to inputs helps screen readers and expands the clickable tap target.",
+      "Decorative images should use empty alt=\"\" so assistive tech skips visual noise."
+    ],
+    "palavrasUteis": [
+      { "word": "assistive technology", "meaningPt": "tecnologia assistiva (leitores, ampliadores)" },
+      { "word": "accessibility tree", "meaningPt": "árvore de acessibilidade lida pelo sistema" },
+      { "word": "landmark", "meaningPt": "marco de página (nav, main, footer)" },
+      { "word": "decorative", "meaningPt": "apenas enfeite visual, sem informação" },
+      { "word": "role", "meaningPt": "papel ou função de um elemento" }
+    ]
+  },
+  {
+    "id": "art-a1-3",
+    "moduleId": "A1",
+    "titulo": "A Complete Guide To Accessible Front-End Components",
+    "fonte": "Smashing Magazine",
+    "ano": 2021,
+    "tempoMin": 18,
+    "nivel": "dificil",
+    "url": "https://www.smashingmagazine.com/2021/03/complete-guide-accessible-front-end-components/",
+    "verificadoEm": "2026-12-04",
+    "porQueLerPt": "Guia clássico de referência para consultar sempre que precisar construir modais, abas, accordions ou filtros acessíveis.",
+    "porQueLerEn": "A classic reference handbook for building accessible tabs, dialogs, accordions, and filters.",
+    "pontosPt": [
+      "Componentes interativos complexos (abas, modais, menus) exigem teclas específicas como Esc e setas além do Tab.",
+      "Testar manualmente sem mouse expõe problemas que auditorias automáticas não enxergam.",
+      "Vale como catálogo de consulta rápida antes de codar qualquer componente de Design System."
+    ],
+    "pontosEn": [
+      "Complex interactive widgets need predictable Esc and arrow-key handling beyond basic Tab.",
+      "Manual keyboard checks catch real issues automated scanners miss.",
+      "Works as a go-to reference whenever designing Design System patterns."
+    ],
+    "palavrasUteis": [
+      { "word": "focus trap", "meaningPt": "manter o foco dentro de um modal aberto" },
+      { "word": "disclosure", "meaningPt": "bloco que abre e fecha (como accordion)" },
+      { "word": "announcement", "meaningPt": "aviso falado pelo leitor de tela" },
+      { "word": "fallback", "meaningPt": "plano B quando algo não funciona" },
+      { "word": "pattern", "meaningPt": "padrão reutilizável de solução" }
+    ]
+  },
+  {
+    "id": "art-a2-1",
+    "moduleId": "A2",
+    "titulo": "TypeScript Handbook — Narrowing",
+    "fonte": "TypeScript Docs (Microsoft)",
+    "ano": 2025,
+    "tempoMin": 15,
+    "nivel": "facil",
+    "comecePorEste": true,
+    "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html",
+    "verificadoEm": "2026-12-04",
+    "porQueLerPt": "Explica do jeito mais claro como o TypeScript entende seus `if` e `switch` para evitar erros de null/undefined.",
+    "porQueLerEn": "Explains clearly how TypeScript follows your `if` and `switch` checks to prevent null errors.",
+    "pontosPt": [
+      "Narrowing é afunilar um tipo amplo (string | null) até sobrar só o caso seguro dentro de um bloco.",
+      "Uniões discriminadas usam uma etiqueta fixa (como `status`) para deixar o código legível e seguro.",
+      "O tipo `never` no `default` avisa na hora se você esqueceu de tratar um novo caso."
+    ],
+    "pontosEn": [
+      "Narrowing refines broad union types into exact safe types inside conditional branches.",
+      "Discriminated unions rely on a shared tag field like `status` for clean exhaustive checks.",
+      "Using `never` in a default branch warns you immediately when a new case is unhandled."
+    ],
+    "palavrasUteis": [
+      { "word": "narrowing", "meaningPt": "afunilamento / refinamento de tipo" },
+      { "word": "type guard", "meaningPt": "verificação que garante o tipo no bloco" },
+      { "word": "exhaustive", "meaningPt": "que cobre todos os casos possíveis" },
+      { "word": "union", "meaningPt": "união de tipos possíveis (A ou B)" },
+      { "word": "compile-time", "meaningPt": "antes de rodar, na hora de compilar" }
+    ]
+  },
+  {
+    "id": "art-a2-2",
+    "moduleId": "A2",
+    "titulo": "Make Impossible States Impossible",
+    "fonte": "Kent C. Dodds",
+    "ano": 2022,
+    "tempoMin": 10,
+    "nivel": "medio",
+    "url": "https://kentcdodds.com/blog/make-impossible-states-impossible",
+    "verificadoEm": "2026-12-04",
+    "porQueLerPt": "Mostra na prática como trocar booleanos soltos por um único `status` elimina bugs chatos de interface.",
+    "porQueLerEn": "Demonstrates how replacing scattered booleans with a single `status` kills tricky UI bugs.",
+    "pontosPt": [
+      "Três booleanos (`isLoading`, `isError`, `isSuccess`) criam 8 combinações — metade delas impossíveis na vida real.",
+      "Trocar por `status: 'idle' | 'loading' | 'error' | 'success'` simplifica a tela e o TypeScript.",
+      "Você passa menos tempo caçando bugs raros de transição entre carregamento e erro."
+    ],
+    "pontosEn": [
+      "Three separate booleans allow 8 combinations — half of which are invalid UI states.",
+      "Replacing them with one explicit `status` union simplifies both code and types.",
+      "Saves hours debugging rare loading/error overlap glitches."
+    ],
+    "palavrasUteis": [
+      { "word": "impossible state", "meaningPt": "estado que não deveria existir na tela" },
+      { "word": "boolean", "meaningPt": "valor verdadeiro ou falso" },
+      { "word": "edge case", "meaningPt": "caso de borda / situação rara" },
+      { "word": "transition", "meaningPt": "passagem de um estado para outro" },
+      { "word": "reliable", "meaningPt": "confiável, previsível" }
+    ]
+  },
+  {
+    "id": "art-a3-1",
+    "moduleId": "A3",
+    "titulo": "You Might Not Need an Effect",
+    "fonte": "React Official Docs",
+    "ano": 2025,
+    "tempoMin": 15,
+    "nivel": "facil",
+    "comecePorEste": true,
+    "url": "https://react.dev/learn/you-might-not-need-an-effect",
+    "verificadoEm": "2026-12-04",
+    "porQueLerPt": "O artigo mais importante do React moderno: ensina a apagar metade dos useEffects que deixam apps lentos e bugados.",
+    "porQueLerEn": "The most important modern React guide: shows which unnecessary useEffects you can delete today.",
+    "pontosPt": [
+      "Se um valor pode ser calculado a partir de props ou estado atual (ex.: lista filtrada), calcule direto no render — sem useEffect.",
+      "Ações disparadas por clique pertencem ao event handler (onClick), não a um efeito observando estado.",
+      "Reserve useEffect apenas para sincronizar com sistemas externos (timers, listeners do browser, WebSockets)."
+    ],
+    "pontosEn": [
+      "Compute derived values like filtered lists directly during render instead of in useEffect.",
+      "User-triggered actions belong inside event handlers, not reactive effects.",
+      "Keep useEffect strictly for syncing with external systems like timers or browser APIs."
+    ],
+    "palavrasUteis": [
+      { "word": "derived state", "meaningPt": "valor calculado a partir de outro estado" },
+      { "word": "event handler", "meaningPt": "função que roda quando o usuário clica/digita" },
+      { "word": "side effect", "meaningPt": "efeito colateral (algo fora do render puro)" },
+      { "word": "stale", "meaningPt": "desatualizado / velho" },
+      { "word": "cascading", "meaningPt": "em cascata (um disparando outro)" }
+    ]
+  },
+  {
+    "id": "art-a3-2",
+    "moduleId": "A3",
+    "titulo": "Compound Components with React Hooks",
+    "fonte": "Kent C. Dodds",
+    "ano": 2022,
+    "tempoMin": 12,
+    "nivel": "medio",
+    "url": "https://kentcdodds.com/blog/compound-components-with-react-hooks",
+    "verificadoEm": "2026-12-04",
+    "porQueLerPt": "Ensina o padrão de composição usado por Design Systems profissionais para evitar componentes cheios de props.",
+    "porQueLerEn": "Teaches the composition pattern used by modern Design Systems to avoid bloated prop lists.",
+    "pontosPt": [
+      "Em vez de passar 15 props de configuração para um card ou modal, exponha subcomponentes que conversam por contexto interno.",
+      "Quem usa o componente ganha liberdade para reorganizar a ordem visual sem quebrar a lógica.",
+      "É exatamente a mesma ideia do `<select>` e `<option>` do HTML nativo."
+    ],
+    "pontosEn": [
+      "Replace long lists of configuration props with cooperating subcomponents sharing internal context.",
+      "Callers can reorder visual pieces freely without breaking shared behavior.",
+      "Mirrors native HTML pairs like `<select>` and `<option>`."
+    ],
+    "palavrasUteis": [
+      { "word": "composition", "meaningPt": "montar juntando peças menores" },
+      { "word": "flexible", "meaningPt": "flexível, fácil de adaptar" },
+      { "word": "encapsulate", "meaningPt": "guardar detalhes internos protegidos" },
+      { "word": "implicit", "meaningPt": "implícito (passado nos bastidores)" },
+      { "word": "boilerplate", "meaningPt": "código repetitivo obrigatório" }
+    ]
+  },
+  {
+    "id": "art-a4-1",
+    "moduleId": "A4",
+    "titulo": "Practical React Query",
+    "fonte": "TkDodo (Mantenedor do TanStack Query)",
+    "ano": 2024,
+    "tempoMin": 14,
+    "nivel": "facil",
+    "comecePorEste": true,
+    "url": "https://tkdodo.eu/blog/practical-react-query",
+    "verificadoEm": "2026-12-04",
+    "porQueLerPt": "Muda para sempre como você pensa em dados de API no React: cache de servidor não é estado global comum.",
+    "porQueLerEn": "Changes how you think about API data in React: server cache is fundamentally different from UI state.",
+    "pontosPt": [
+      "Dados vindos do servidor podem mudar fora do seu navegador — por isso TanStack Query gerencia cache e validade (`staleTime`).",
+      "Não copie dados do `useQuery` para `useState` ou Redux; use a query como fonte única de verdade.",
+      "Separar estado de servidor de estado de UI deixa stores como Zustand minúsculas e fáceis de manter."
+    ],
+    "pontosEn": [
+      "Server data is owned remotely and goes stale — TanStack Query handles freshness via `staleTime`.",
+      "Avoid copying `useQuery` results into local `useState` or Redux; keep one source of truth.",
+      "Separating server cache keeps client stores like Zustand tiny and clear."
+    ],
+    "palavrasUteis": [
+      { "word": "source of truth", "meaningPt": "fonte única e confiável do dado" },
+      { "word": "staleTime", "meaningPt": "tempo que o dado em cache vale como fresco" },
+      { "word": "refetch", "meaningPt": "buscar novamente no servidor" },
+      { "word": "invalidation", "meaningPt": "avisar que o cache venceu e deve atualizar" },
+      { "word": "async", "meaningPt": "assíncrono (leva tempo para responder)" }
+    ]
+  },
+  {
+    "id": "art-a4-2",
+    "moduleId": "A4",
+    "titulo": "Scaling Up with Reducer and Context",
+    "fonte": "React Official Docs",
+    "ano": 2025,
+    "tempoMin": 12,
+    "nivel": "medio",
+    "url": "https://react.dev/learn/scaling-up-with-reducer-and-context",
+    "verificadoEm": "2026-12-04",
+    "porQueLerPt": "Mostra até onde você consegue ir só com recursos nativos do React antes de instalar Redux ou Zustand.",
+    "porQueLerEn": "Shows how far built-in React reducers and context go before reaching for external libraries.",
+    "pontosPt": [
+      "Juntar `useReducer` com `Context` centraliza atualizações complexas sem depender de pacotes extras.",
+      "Separar o Context de leitura do Context de `dispatch` reduz re-renders desnecessários.",
+      "Ajuda a entender por baixo dos panos o mesmo modelo mental do Redux Toolkit."
+    ],
+    "pontosEn": [
+      "Pairing `useReducer` with Context centralizes multi-step state logic with zero dependencies.",
+      "Splitting state Context from dispatch Context avoids extra re-renders.",
+      "Builds the exact mental model behind Redux Toolkit."
+    ],
+    "palavrasUteis": [
+      { "word": "dispatch", "meaningPt": "enviar uma ação para atualizar o estado" },
+      { "word": "reducer", "meaningPt": "função que calcula o próximo estado pela ação" },
+      { "word": "scaling up", "meaningPt": "crescer o projeto sem perder organização" },
+      { "word": "prop drilling", "meaningPt": "repassar props por muitos níveis" },
+      { "word": "provider", "meaningPt": "componente que fornece dados aos filhos" }
+    ]
+  },
+  {
+    "id": "art-a5-1",
+    "moduleId": "A5",
+    "titulo": "Testing Library — Guiding Principles",
+    "fonte": "Testing Library Docs",
+    "ano": 2024,
+    "tempoMin": 6,
+    "nivel": "facil",
+    "comecePorEste": true,
+    "url": "https://testing-library.com/docs/guiding-principles/",
+    "verificadoEm": "2026-12-04",
+    "porQueLerPt": "Leitura curta que explica a filosofia por trás de testes que realmente protegem seu app e não quebram à toa.",
+    "porQueLerEn": "Short read explaining the mindset behind resilient tests that truly protect your users.",
+    "pontosPt": [
+      "Quanto mais seus testes se parecerem com o jeito real que o usuário usa o software, mais confiança eles trazem.",
+      "Evite testar detalhes internos como nomes de funções privadas ou estado interno do componente.",
+      "Buscar por texto visível e papel acessível (`getByRole`) garante acessibilidade junto com funcionalidade."
+    ],
+    "pontosEn": [
+      "The closer tests resemble real user interactions, the more confidence they deliver.",
+      "Avoid asserting on private state or internal implementation details.",
+      "Querying by accessible role and visible label checks accessibility automatically."
+    ],
+    "palavrasUteis": [
+      { "word": "confidence", "meaningPt": "confiança para publicar sem medo" },
+      { "word": "implementation details", "meaningPt": "detalhes internos que o usuário não vê" },
+      { "word": "assertion", "meaningPt": "verificação do resultado esperado no teste" },
+      { "word": "query", "meaningPt": "busca por um elemento na tela" },
+      { "word": "brittle", "meaningPt": "frágil, quebra facilmente ao refatorar" }
+    ]
+  },
+  {
+    "id": "art-a5-2",
+    "moduleId": "A5",
+    "titulo": "Common Mistakes with React Testing Library",
+    "fonte": "Kent C. Dodds",
+    "ano": 2023,
+    "tempoMin": 14,
+    "nivel": "medio",
+    "url": "https://kentcdodds.com/blog/common-mistakes-with-react-testing-library",
+    "verificadoEm": "2026-12-04",
+    "porQueLerPt": "Evita os 10 vícios mais comuns de quem começa a testar React (como abusar de `data-testid` ou `fireEvent`).",
+    "porQueLerEn": "Helps you dodge the most common React Testing Library habits like overusing `data-testid`.",
+    "pontosPt": [
+      "Prefira `userEvent` em vez de `fireEvent` porque simula a sequência real de cliques e digitação do navegador.",
+      "Use `findBy*` para esperar elementos assíncronos em vez de timers ou `waitFor` vazios.",
+      "Use `getByRole` antes de recorrer a `getByTestId`."
+    ],
+    "pontosEn": [
+      "Prefer `userEvent` over `fireEvent` to mimic real browser click and typing sequences.",
+      "Use `findBy*` queries for async UI updates instead of manual timeouts.",
+      "Reach for `getByRole` before falling back to `getByTestId`."
+    ],
+    "palavrasUteis": [
+      { "word": "mistake", "meaningPt": "erro comum / deslize" },
+      { "word": "flaky test", "meaningPt": "teste instável que às vezes falha sem motivo" },
+      { "word": "accessible name", "meaningPt": "nome lido por leitores de tela" },
+      { "word": "cleanup", "meaningPt": "limpeza automática entre testes" },
+      { "word": "mock", "meaningPt": "simulação controlada de API ou função" }
+    ]
+  },
+  {
+    "id": "art-a6-1",
+    "moduleId": "A6",
+    "titulo": "Interaction to Next Paint (INP)",
+    "fonte": "web.dev (Google)",
+    "ano": 2024,
+    "tempoMin": 12,
+    "nivel": "facil",
+    "comecePorEste": true,
+    "url": "https://web.dev/articles/inp",
+    "verificadoEm": "2026-12-04",
+    "porQueLerPt": "Explica a métrica oficial que mede aquelas travadinhas de 200ms ao clicar — exatamente o que a Vaga 1 destaca.",
+    "porQueLerEn": "Explains the official Core Web Vital measuring click lag — the exact 200ms polish highlighted in job 1.",
+    "pontosPt": [
+      "INP mede o tempo entre o clique/toque do usuário e a próxima atualização visual real na tela.",
+      "Abaixo de 200ms parece instantâneo; acima de 500ms o usuário já sente o app travando.",
+      "Quebrar tarefas pesadas de JavaScript e manter o DOM enxuto mantém a tela responsiva."
+    ],
+    "pontosEn": [
+      "INP tracks the full delay from a user tap or key press until the next visual frame paints.",
+      "Under 200ms feels crisp and instant; above 500ms feels noticeably sluggish.",
+      "Breaking up long JS tasks and keeping DOM size trim keeps clicks responsive."
+    ],
+    "palavrasUteis": [
+      { "word": "responsiveness", "meaningPt": "rapidez de resposta aos cliques" },
+      { "word": "main thread", "meaningPt": "linha principal onde o navegador desenha e roda JS" },
+      { "word": "frame", "meaningPt": "quadro visual desenhado na tela" },
+      { "word": "threshold", "meaningPt": "limite / meta aceitável" },
+      { "word": "bottleneck", "meaningPt": "gargalo que trava o fluxo" }
+    ]
+  },
+  {
+    "id": "art-a6-2",
+    "moduleId": "A6",
+    "titulo": "Optimize Largest Contentful Paint (LCP)",
+    "fonte": "web.dev (Google)",
+    "ano": 2024,
+    "tempoMin": 14,
+    "nivel": "medio",
+    "url": "https://web.dev/articles/optimize-lcp",
+    "verificadoEm": "2026-12-04",
+    "porQueLerPt": "Guia direto para fazer o conteúdo principal da página aparecer rápido mesmo no 4G do celular.",
+    "porQueLerEn": "Practical checklist for making your main content appear fast even on slower mobile networks.",
+    "pontosPt": [
+      "Nunca coloque `loading=\"lazy\"` na imagem principal do topo da página (ela precisa carregar primeiro!).",
+      "Comprimir imagens e pré-carregar fontes principais corta segundos do carregamento inicial.",
+      "Dividir bibliotecas pesadas com code splitting evita baixar código que o usuário ainda não abriu."
+    ],
+    "pontosEn": [
+      "Never lazy-load the hero image above the fold — prioritize it instead.",
+      "Sizing images cleanly and preloading primary fonts shaves seconds off load time.",
+      "Code splitting keeps heavy libraries out of the initial critical path."
+    ],
+    "palavrasUteis": [
+      { "word": "above the fold", "meaningPt": "parte visível da tela sem rolar" },
+      { "word": "critical path", "meaningPt": "arquivos essenciais para a primeira pintura" },
+      { "word": "preload", "meaningPt": "avisar o navegador para baixar cedo" },
+      { "word": "compression", "meaningPt": "redução do peso de arquivos/imagens" },
+      { "word": "latency", "meaningPt": "tempo de espera da rede" }
+    ]
+  },
+  {
+    "id": "art-a7-1",
+    "moduleId": "A7",
+    "titulo": "Authorization Code Flow with PKCE",
+    "fonte": "Auth0 Docs",
+    "ano": 2024,
+    "tempoMin": 10,
+    "nivel": "facil",
+    "comecePorEste": true,
+    "url": "https://auth0.com/docs/get-started/authentication-and-authorization-flow/authorization-code-flow-with-pkce",
+    "verificadoEm": "2026-12-04",
+    "porQueLerPt": "Desenha claramente o fluxo seguro moderno de login OAuth 2.0 usado em aplicações React.",
+    "porQueLerEn": "Clearly illustrates the modern secure OAuth 2.0 login flow used in React apps.",
+    "pontosPt": [
+      "Apps front-end não guardam segredos escondidos porque todo o código vai para o navegador.",
+      "O PKCE cria um código verificador temporário por login para impedir roubo de autorização no meio do caminho.",
+      "Substituiu o antigo Implicit Flow em todas as recomendações modernas de segurança."
+    ],
+    "pontosEn": [
+      "Browser apps cannot safely hide static client secrets because code runs on user devices.",
+      "PKCE generates a per-login proof verifier to prevent intercepted auth codes from being reused.",
+      "It officially replaces the legacy Implicit Flow across modern OAuth specs."
+    ],
+    "palavrasUteis": [
+      { "word": "authorization", "meaningPt": "permissão para acessar algo" },
+      { "word": "authentication", "meaningPt": "provar quem você é (identidade)" },
+      { "word": "redirect", "meaningPt": "redirecionar para outra página" },
+      { "word": "intercept", "meaningPt": "capturar no meio do caminho" },
+      { "word": "verifier", "meaningPt": "código temporário de verificação" }
+    ]
+  },
+  {
+    "id": "art-a7-2",
+    "moduleId": "A7",
+    "titulo": "Cross-Site Scripting (XSS) Prevention Cheat Sheet",
+    "fonte": "OWASP",
+    "ano": 2025,
+    "tempoMin": 15,
+    "nivel": "dificil",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html",
+    "verificadoEm": "2026-12-04",
+    "porQueLerPt": "Referência mundial de segurança explicando como proteger sua interface e sessões contra injeção de scripts.",
+    "porQueLerEn": "Global security reference on keeping UI rendering and user sessions safe from injected scripts.",
+    "pontosPt": [
+      "O React já escapa textos comuns automaticamente, mas `dangerouslySetInnerHTML` e links `javascript:` abrem brechas.",
+      "Cookies marcados com `HttpOnly` impedem que qualquer script invasor roube a sessão do usuário.",
+      "Uma Content Security Policy (CSP) funciona como segunda camada de proteção."
+    ],
+    "pontosEn": [
+      "React escapes normal JSX text automatically, whereas raw HTML injection and `javascript:` URLs open holes.",
+      "`HttpOnly` cookies keep session credentials unreachable by browser scripts.",
+      "Content Security Policy (CSP) headers add defense in depth."
+    ],
+    "palavrasUteis": [
+      { "word": "sanitize", "meaningPt": "limpar/remover partes perigosas do texto" },
+      { "word": "escaping", "meaningPt": "tratar símbolos HTML como texto comum" },
+      { "word": "vulnerability", "meaningPt": "brecha de segurança" },
+      { "word": "untrusted", "meaningPt": "não confiável (vindo de fora)" },
+      { "word": "mitigation", "meaningPt": "medida para reduzir um risco" }
+    ]
+  },
+  {
+    "id": "art-a8-1",
+    "moduleId": "A8",
+    "titulo": "Micro Frontends",
+    "fonte": "Martin Fowler (por Cam Jackson)",
+    "ano": 2023,
+    "tempoMin": 18,
+    "nivel": "medio",
+    "comecePorEste": true,
+    "url": "https://martinfowler.com/articles/micro-frontends.html",
+    "verificadoEm": "2026-12-04",
+    "porQueLerPt": "Artigo clássico mais citado em entrevistas de Especialista Front-end sobre quando usar — e quando evitar — microfrontends.",
+    "porQueLerEn": "The most widely cited engineering article on when micro frontends help — and when they hurt.",
+    "pontosPt": [
+      "Microfrontends existem para dar autonomia de deploy a vários squads grandes, não porque deixam o app mais rápido.",
+      "O custo escondido inclui bundles duplicados, risco de visual inconsistente e operação mais complexa.",
+      "Comece sempre por uma arquitetura modular limpa em um único repositório antes de fatiar em vários apps."
+    ],
+    "pontosEn": [
+      "Micro frontends solve multi-team deployment bottlenecks rather than technical speed.",
+      "Hidden costs include duplicated dependencies, UI drift, and operational complexity.",
+      "Start with clean domain modules inside one codebase before splitting deployments."
+    ],
+    "palavrasUteis": [
+      { "word": "decoupled", "meaningPt": "desacoplado / independente" },
+      { "word": "trade-off", "meaningPt": "escolha com ganhos e perdas" },
+      { "word": "payload", "meaningPt": "peso dos dados/arquivos enviados" },
+      { "word": "governance", "meaningPt": "regras de organização entre times" },
+      { "word": "monolith", "meaningPt": "aplicação unificada em uma base" }
+    ]
+  },
+  {
+    "id": "art-b1-1",
+    "moduleId": "B1",
+    "titulo": "Visual Hierarchy in UX Design",
+    "fonte": "Nielsen Norman Group",
+    "ano": 2024,
+    "tempoMin": 9,
+    "nivel": "facil",
+    "comecePorEste": true,
+    "url": "https://www.nngroup.com/articles/visual-hierarchy-ux-definition/",
+    "verificadoEm": "2026-12-04",
+    "porQueLerPt": "Explica com clareza científica como guiar os olhos da pessoa para a ação principal em 2 segundos.",
+    "porQueLerEn": "Explains clearly how to guide a user’s eyes to the main action in under two seconds.",
+    "pontosPt": [
+      "Usuários não leem telas palavra por palavra — eles escaneiam procurando contraste, títulos e agrupamentos.",
+      "Combine tamanho, cor, peso tipográfico e espaço em branco para destacar só 1 ação principal por tela.",
+      "Quando tudo tenta chamar atenção ao mesmo tempo, nada se destaca."
+    ],
+    "pontosEn": [
+      "People scan screens rather than reading word by word, following contrast and whitespace.",
+      "Pair scale, weight, color, and spacing so one primary action stands out unmistakably.",
+      "When every element shouts, nothing gets heard."
+    ],
+    "palavrasUteis": [
+      { "word": "hierarchy", "meaningPt": "ordem de importância visual" },
+      { "word": "whitespace", "meaningPt": "espaço livre/respiro ao redor" },
+      { "word": "scannable", "meaningPt": "fácil de passar o olho e entender" },
+      { "word": "emphasis", "meaningPt": "destaque / ênfase" },
+      { "word": "clutter", "meaningPt": "poluição visual / excesso" }
+    ]
+  },
+  {
+    "id": "art-b1-2",
+    "moduleId": "B1",
+    "titulo": "Accessible Tap Targets",
+    "fonte": "web.dev (Google)",
+    "ano": 2023,
+    "tempoMin": 8,
+    "nivel": "facil",
+    "url": "https://web.dev/articles/accessible-tap-targets",
+    "verificadoEm": "2026-12-04",
+    "porQueLerPt": "Regra prática de ouro para botões confortáveis no celular (alvos >= 44–48px com respiro entre eles).",
+    "porQueLerEn": "Golden mobile rule for comfortable thumb-friendly buttons (>= 44–48px with breathing room).",
+    "pontosPt": [
+      "Botões pequenos demais ou colados causam toques acidentais frustrantes no celular.",
+      "Mantenha alvos clicáveis com pelo menos 44×44px (ideal 48×48px) e espaço entre controles vizinhos.",
+      "Facilita o uso com uma mão só, em movimento e para quem tem tremor motor."
+    ],
+    "pontosEn": [
+      "Tiny or crowded buttons cause frustrating mis-taps on touchscreens.",
+      "Size interactive targets to at least 44×44px (48px ideal) with spacing between neighbors.",
+      "Improves one-handed mobile use and motor accessibility."
+    ],
+    "palavrasUteis": [
+      { "word": "tap target", "meaningPt": "área clicável/tocável de um botão" },
+      { "word": "spacing", "meaningPt": "espaçamento entre elementos" },
+      { "word": "mis-tap", "meaningPt": "toque errado sem querer" },
+      { "word": "thumb", "meaningPt": "polegar (usado no celular)" },
+      { "word": "touchscreen", "meaningPt": "tela sensível ao toque" }
+    ]
+  },
+  {
+    "id": "art-b1-3",
+    "moduleId": "B1",
+    "titulo": "Modern Fluid Typography Using CSS Clamp",
+    "fonte": "Smashing Magazine",
+    "ano": 2022,
+    "tempoMin": 12,
+    "nivel": "medio",
+    "url": "https://www.smashingmagazine.com/2022/01/modern-fluid-typography-css-clamp/",
+    "verificadoEm": "2026-12-04",
+    "porQueLerPt": "Ensina a criar títulos que crescem suavemente do celular ao monitor grande sem dezenas de media queries.",
+    "porQueLerEn": "Shows how headings scale smoothly from phone to desktop without repetitive breakpoints.",
+    "pontosPt": [
+      "`clamp(min, ideal, max)` fixa um piso seguro no celular, um crescimento fluido no meio e um teto elegante no desktop.",
+      "Sempre misture `rem` no cálculo para não bloquear o zoom de acessibilidade do navegador.",
+      "Deixa sua tipografia (como a Satoshi!) impecável em qualquer largura."
+    ],
+    "pontosEn": [
+      "`clamp(min, preferred, max)` locks a readable phone floor, fluid middle, and tidy desktop cap.",
+      "Include `rem` in the preferred value so browser text zoom keeps working.",
+      "Keeps typography crisp across every viewport width."
+    ],
+    "palavrasUteis": [
+      { "word": "fluid", "meaningPt": "fluido / adapta-se suavemente" },
+      { "word": "viewport", "meaningPt": "área visível da tela do aparelho" },
+      { "word": "scale", "meaningPt": "escala / proporção de tamanhos" },
+      { "word": "legible", "meaningPt": "fácil de ler" },
+      { "word": "zoom", "meaningPt": "ampliação da página pelo usuário" }
+    ]
+  },
+  {
+    "id": "art-b2-1",
+    "moduleId": "B2",
+    "titulo": "Explore Auto Layout Properties",
+    "fonte": "Figma Help Center",
+    "ano": 2025,
+    "tempoMin": 10,
+    "nivel": "facil",
+    "comecePorEste": true,
+    "url": "https://help.figma.com/hc/en-us/articles/360040451373-Explore-auto-layout-properties",
+    "verificadoEm": "2026-12-04",
+    "porQueLerPt": "Referência oficial para dominar Hug, Fill e Wrap no Figma com a mesma mentalidade do CSS Flexbox.",
+    "porQueLerEn": "Official reference for mastering Hug, Fill, and Wrap in Figma with CSS Flexbox thinking.",
+    "pontosPt": [
+      "Hug contents ajusta a caixa ao texto; Fill container estica para acompanhar o tamanho do cartão pai.",
+      "Ativar Wrap faz badges e filtros quebrarem de linha sozinhos quando a tela diminui.",
+      "Reduz drasticamente o trabalho manual quando textos mudam ou o site é traduzido."
+    ],
+    "pontosEn": [
+      "Hug contents shrinks around text; Fill container stretches cleanly inside parent frames.",
+      "Wrap lets tags and chips flow onto new lines automatically on smaller screens.",
+      "Cuts manual resizing work when copy grows or translates."
+    ],
+    "palavrasUteis": [
+      { "word": "padding", "meaningPt": "respiro interno de uma caixa" },
+      { "word": "gap", "meaningPt": "espaço entre itens vizinhos" },
+      { "word": "wrap", "meaningPt": "quebrar para a linha de baixo" },
+      { "word": "container", "meaningPt": "caixa que envolve outros elementos" },
+      { "word": "alignment", "meaningPt": "alinhamento visual" }
+    ]
+  },
+  {
+    "id": "art-b2-2",
+    "moduleId": "B2",
+    "titulo": "Guide to Variables in Figma",
+    "fonte": "Figma Help Center",
+    "ano": 2025,
+    "tempoMin": 12,
+    "nivel": "medio",
+    "url": "https://help.figma.com/hc/en-us/articles/15339657135383-Guide-to-variables-in-Figma",
+    "verificadoEm": "2026-12-04",
+    "porQueLerPt": "Ensina a criar tokens de cor e espaçamento que trocam entre Modo Claro e Modo Noturno em 1 clique.",
+    "porQueLerEn": "Teaches color and spacing tokens that switch entire screens between Light and Dark mode in one click.",
+    "pontosPt": [
+      "Variáveis funcionam como tokens semânticos (`bg-surface`, `text-primary`) com valores diferentes em cada modo.",
+      "Você pode usar variáveis também para raios de borda, espaçamentos e até textos (PT/EN).",
+      "Espelha diretamente as variáveis CSS do seu projeto front-end."
+    ],
+    "pontosEn": [
+      "Variables store semantic tokens (`bg-surface`, `text-primary`) across Light and Dark modes.",
+      "They also govern border radii, spacing steps, and even localized strings.",
+      "Mirrors CSS custom properties straight in your codebase."
+    ],
+    "palavrasUteis": [
+      { "word": "mode", "meaningPt": "modo/variação (ex.: Claro ou Escuro)" },
+      { "word": "alias", "meaningPt": "apelido apontando para outra variável" },
+      { "word": "collection", "meaningPt": "coleção organizada de variáveis" },
+      { "word": "radius", "meaningPt": "arredondamento dos cantos" },
+      { "word": "token", "meaningPt": "valor visual nomeado e reutilizável" }
+    ]
+  },
+  {
+    "id": "art-b3-1",
+    "moduleId": "B3",
+    "titulo": "Design Systems 101",
+    "fonte": "Nielsen Norman Group",
+    "ano": 2024,
+    "tempoMin": 10,
+    "nivel": "facil",
+    "comecePorEste": true,
+    "url": "https://www.nngroup.com/articles/design-systems-101/",
+    "verificadoEm": "2026-12-04",
+    "porQueLerPt": "Desmistifica o que realmente compõe um Design System e por que ele é mais do que um kit de telas no Figma.",
+    "porQueLerEn": "Clarifies what makes a real Design System beyond just a static Figma UI kit.",
+    "pontosPt": [
+      "Um Design System combina padrões visuais, componentes de código e regras claras de uso em equipe.",
+      "Economiza tempo em tarefas repetitivas para o time focar em problemas mais difíceis de UX.",
+      "Precisa de manutenção contínua — senão vira um museu parado que ninguém usa."
+    ],
+    "pontosEn": [
+      "Combines visual tokens, coded components, and shared usage guidelines.",
+      "Frees teams from rebuilding basics so they can focus on hard UX problems.",
+      "Requires lightweight ongoing care so it stays alive rather than outdated."
+    ],
+    "palavrasUteis": [
+      { "word": "consistency", "meaningPt": "consistência / manter o mesmo padrão" },
+      { "word": "guidelines", "meaningPt": "diretrizes / regras de uso" },
+      { "word": "adoption", "meaningPt": "adoção real pelo time" },
+      { "word": "maintenance", "meaningPt": "manutenção contínua" },
+      { "word": "reusable", "meaningPt": "reutilizável em vários lugares" }
+    ]
+  },
+  {
+    "id": "art-b3-2",
+    "moduleId": "B3",
+    "titulo": "From Pages to Patterns",
+    "fonte": "A List Apart",
+    "ano": 2021,
+    "tempoMin": 12,
+    "nivel": "medio",
+    "url": "https://alistapart.com/article/from-pages-to-patterns-an-exercise-for-everyone/",
+    "verificadoEm": "2026-12-04",
+    "porQueLerPt": "Mostra uma dinâmica prática para designers e devs quebrarem telas prontas em peças compartilhadas.",
+    "porQueLerEn": "Shares a practical team exercise for turning full pages into shared modular patterns.",
+    "pontosPt": [
+      "Envolver devs, designers e PMs ao nomear componentes cria um vocabulário único para toda a empresa.",
+      "Auditar páginas existentes revela duplicações invisíveis (ex.: 5 versões do mesmo botão).",
+      "Facilita muito o handoff porque todo mundo chama cada peça pelo mesmo nome."
+    ],
+    "pontosEn": [
+      "Naming patterns together builds one shared vocabulary across design, engineering, and product.",
+      "Auditing existing screens exposes hidden duplicate buttons and cards.",
+      "Smooths handoff because everyone refers to the same piece by the same name."
+    ],
+    "palavrasUteis": [
+      { "word": "audit", "meaningPt": "levantamento/inventário do que já existe" },
+      { "word": "shared language", "meaningPt": "vocabulário comum entre áreas" },
+      { "word": "modular", "meaningPt": "feito de peças encaixáveis" },
+      { "word": "workshop", "meaningPt": "sessão prática em grupo" },
+      { "word": "duplication", "meaningPt": "repetição desnecessária" }
+    ]
+  },
+  {
+    "id": "art-b4-1",
+    "moduleId": "B4",
+    "titulo": "Tree Testing: Fast, Iterative Evaluation of Menu Labels and Categories",
+    "fonte": "Nielsen Norman Group",
+    "ano": 2024,
+    "tempoMin": 10,
+    "nivel": "facil",
+    "comecePorEste": true,
+    "url": "https://www.nngroup.com/articles/tree-testing/",
+    "verificadoEm": "2026-12-04",
+    "porQueLerPt": "Ensina um método super rápido para provar com números se o seu menu é realmente fácil de achar.",
+    "porQueLerEn": "Teaches a fast quantitative way to prove whether users can actually find items in your menu.",
+    "pontosPt": [
+      "Tree Testing remove cores e fotos para testar puramente os nomes das categorias e a árvore de navegação.",
+      "Nunca use na tarefa do teste exatamente a mesma palavra do botão do menu (senão vira jogo de caça-palavras).",
+      "Mede taxa de sucesso e se a pessoa acertou de primeira sem ficar indo e voltando."
+    ],
+    "pontosEn": [
+      "Strips away visuals to test pure category labels and menu hierarchy.",
+      "Avoid repeating exact menu words in task prompts so users think naturally.",
+      "Measures both findability success and directness (first-try clarity)."
+    ],
+    "palavrasUteis": [
+      { "word": "findability", "meaningPt": "facilidade de encontrar algo" },
+      { "word": "label", "meaningPt": "rótulo / nome de um item de menu" },
+      { "word": "directness", "meaningPt": "ir direto ao lugar certo sem hesitar" },
+      { "word": "iterative", "meaningPt": "melhorando em ciclos curtos" },
+      { "word": "hierarchy", "meaningPt": "estrutura de níveis/categorias" }
+    ]
+  },
+  {
+    "id": "art-b4-2",
+    "moduleId": "B4",
+    "titulo": "Card Sorting: Uncover Users’ Mental Models",
+    "fonte": "Nielsen Norman Group",
+    "ano": 2023,
+    "tempoMin": 10,
+    "nivel": "medio",
+    "url": "https://www.nngroup.com/articles/card-sorting-definition/",
+    "verificadoEm": "2026-12-04",
+    "porQueLerPt": "Mostra como descobrir o jeito que os usuários organizam conceitos na cabeça antes de montar o sitemap.",
+    "porQueLerEn": "Shows how to uncover users’ natural grouping logic before building your site map.",
+    "pontosPt": [
+      "Card Sorting aberto revela como o público chama os grupos; o fechado valida categorias já escolhidas.",
+      "Manter entre 30 e 50 cartões claros evita cansaço e desistência durante a dinâmica.",
+      "Ideal para unir com Tree Testing logo em seguida e fechar o ciclo com evidência."
+    ],
+    "pontosEn": [
+      "Open card sorting reveals users’ own category names; closed sorting validates existing ones.",
+      "Keep decks concise (30–50 clear cards) to prevent participant fatigue.",
+      "Pairs cleanly with Tree Testing right afterward to verify the final menu."
+    ],
+    "palavrasUteis": [
+      { "word": "mental model", "meaningPt": "como a pessoa entende o assunto na cabeça" },
+      { "word": "category", "meaningPt": "categoria / grupo" },
+      { "word": "participant", "meaningPt": "pessoa que participa da pesquisa" },
+      { "word": "overlap", "meaningPt": "sobreposição entre dois temas" },
+      { "word": "sitemap", "meaningPt": "mapa completo das páginas do site" }
+    ]
+  },
+  {
+    "id": "art-b5-1",
+    "moduleId": "B5",
+    "titulo": "User Interviews 101",
+    "fonte": "Nielsen Norman Group",
+    "ano": 2024,
+    "tempoMin": 11,
+    "nivel": "facil",
+    "comecePorEste": true,
+    "url": "https://www.nngroup.com/articles/user-interviews/",
+    "verificadoEm": "2026-12-04",
+    "porQueLerPt": "Guia direto para fazer entrevistas que trazem verdades reais em vez de elogios educados.",
+    "porQueLerEn": "Practical guide to running user interviews that uncover real habits instead of polite praise.",
+    "pontosPt": [
+      "Pergunte sobre histórias concretas do passado ('me conta a última vez que...') e evite perguntas de sim/não.",
+      "Respeite o silêncio depois de uma resposta — muitas vezes o detalhe mais importante vem logo depois.",
+      "Grave ou anote falas literais separadas das suas interpretações para compartilhar com o time."
+    ],
+    "pontosEn": [
+      "Ask about concrete past stories ('tell me about the last time...') instead of yes/no questions.",
+      "Embrace brief silence after answers — the richest detail often follows right after.",
+      "Keep literal quotes separate from your interpretations when sharing with the team."
+    ],
+    "palavrasUteis": [
+      { "word": "leading question", "meaningPt": "pergunta que induz a resposta" },
+      { "word": "open-ended", "meaningPt": "pergunta aberta (não só sim/não)" },
+      { "word": "insight", "meaningPt": "descoberta valiosa que orienta ação" },
+      { "word": "script", "meaningPt": "roteiro guia da entrevista" },
+      { "word": "probe", "meaningPt": "pergunta de aprofundamento ('me conta mais')" }
+    ]
+  },
+  {
+    "id": "art-b5-2",
+    "moduleId": "B5",
+    "titulo": "Quantitative vs. Qualitative Usability Testing",
+    "fonte": "Nielsen Norman Group",
+    "ano": 2023,
+    "tempoMin": 10,
+    "nivel": "medio",
+    "url": "https://www.nngroup.com/articles/quant-vs-qual/",
+    "verificadoEm": "2026-12-04",
+    "porQueLerPt": "Ajuda a escolher o método certo sem desperdício — quando ouvir 5 pessoas e quando precisar de números grandes.",
+    "porQueLerEn": "Helps you choose the right method: when 5 interviews suffice vs when you need large numbers.",
+    "pontosPt": [
+      "Pesquisa qualitativa é rápida e barata para descobrir O QUE está quebrado e POR QUÊ.",
+      "Pesquisa quantitativa exige amostras maiores para medir taxas, tempo médio e comparar versões.",
+      "Os melhores times combinam as duas: números mostram ONDE dói; entrevistas explicam o PORQUÊ."
+    ],
+    "pontosEn": [
+      "Qualitative research is fast and lean for finding what is broken and why.",
+      "Quantitative studies need larger samples to benchmark rates and compare versions.",
+      "Top teams pair both: metrics pinpoint where drop-off happens, interviews explain why."
+    ],
+    "palavrasUteis": [
+      { "word": "qualitative", "meaningPt": "qualitativo (entender motivos e contexto)" },
+      { "word": "quantitative", "meaningPt": "quantitativo (medir números e taxas)" },
+      { "word": "sample size", "meaningPt": "tamanho da amostra de participantes" },
+      { "word": "benchmark", "meaningPt": "marco de comparação antes/depois" },
+      { "word": "evidence", "meaningPt": "evidência / prova concreta" }
+    ]
+  },
+  {
+    "id": "art-b6-1",
+    "moduleId": "B6",
+    "titulo": "Why You Only Need to Test with 5 Users",
+    "fonte": "Nielsen Norman Group",
+    "ano": 2024,
+    "tempoMin": 8,
+    "nivel": "facil",
+    "comecePorEste": true,
+    "url": "https://www.nngroup.com/articles/why-you-only-need-to-test-with-5-users/",
+    "verificadoEm": "2026-12-04",
+    "porQueLerPt": "Tira o medo de testar: com apenas 5 pessoas você já descobre cerca de 85% dos maiores problemas de uso.",
+    "porQueLerEn": "Removes testing paralysis: just 5 users uncover roughly 85% of major usability flaws.",
+    "pontosPt": [
+      "É muito melhor fazer 3 rodadas pequenas com 5 usuários (consertando entre elas) do que 1 estudo gigante com 15 no final.",
+      "Depois da 5ª pessoa, você começa a ver os mesmos tropeços se repetindo várias vezes.",
+      "Testes rápidos cabem na rotina semanal de qualquer squad ágil."
+    ],
+    "pontosEn": [
+      "Running three small 5-user rounds (fixing in between) beats one huge 15-user test at the end.",
+      "After the fifth user, the same major usability obstacles mostly repeat.",
+      "Lightweight rounds fit easily into weekly agile product sprints."
+    ],
+    "palavrasUteis": [
+      { "word": "diminishing returns", "meaningPt": "ganho cada vez menor ao insistir igual" },
+      { "word": "iteration", "meaningPt": "nova rodada de melhoria" },
+      { "word": "severity", "meaningPt": "gravidade de um problema encontrado" },
+      { "word": "task completion", "meaningPt": "conseguir completar a tarefa proposta" },
+      { "word": "friction", "meaningPt": "atrito / dificuldade no caminho" }
+    ]
+  },
+  {
+    "id": "art-b6-2",
+    "moduleId": "B6",
+    "titulo": "10 Usability Heuristics for User Interface Design",
+    "fonte": "Nielsen Norman Group",
+    "ano": 2024,
+    "tempoMin": 12,
+    "nivel": "facil",
+    "url": "https://www.nngroup.com/articles/ten-usability-heuristics/",
+    "verificadoEm": "2026-12-04",
+    "porQueLerPt": "Os 10 mandamentos universais da usabilidade — indispensável para defender decisões de UX em reuniões.",
+    "porQueLerEn": "The ten universal rules of usability — indispensable vocabulary for defending UX decisions.",
+    "pontosPt": [
+      "Visibilidade do status, linguagem familiar, botão de Desfazer e prevenção de erros evitam a maior parte das frustrações.",
+      "Reconhecer opções visíveis é sempre mais leve para a memória do que obrigar o usuário a lembrar comandos.",
+      "Serve como checklist rápido antes de lançar qualquer tela."
+    ],
+    "pontosEn": [
+      "Status visibility, familiar language, easy Undo, and error prevention eliminate most frustration.",
+      "Recognition beats recall: keep helpful options visible instead of forcing memorization.",
+      "Works as a fast pre-launch inspection checklist on every screen."
+    ],
+    "palavrasUteis": [
+      { "word": "heuristic", "meaningPt": "regra prática de avaliação rápida" },
+      { "word": "recognition", "meaningPt": "reconhecer vendo na tela" },
+      { "word": "recall", "meaningPt": "ter que lembrar de cabeça" },
+      { "word": "error recovery", "meaningPt": "conseguir se recuperar fácil de um erro" },
+      { "word": "minimalist", "meaningPt": "enxuto, sem excesso que distrai" }
+    ]
+  },
+  {
+    "id": "art-b7-1",
+    "moduleId": "B7",
+    "titulo": "Animations Guide (High-Performance CSS)",
+    "fonte": "web.dev (Google)",
+    "ano": 2024,
+    "tempoMin": 10,
+    "nivel": "facil",
+    "comecePorEste": true,
+    "url": "https://web.dev/articles/animations-guide",
+    "verificadoEm": "2026-12-04",
+    "porQueLerPt": "Explica de forma simples por que animar `transform` e `opacity` mantém 60fps lisos até em celulares simples.",
+    "porQueLerEn": "Simply explains why sticking to `transform` and `opacity` keeps animations silky on budget phones.",
+    "pontosPt": [
+      "Alterar largura, altura ou margem a cada quadro obriga o navegador a recalcular o layout inteiro da página.",
+      "`transform` e `opacity` rodam na camada de composição (GPU), mantendo fluidez sem travar.",
+      "Respeite sempre `prefers-reduced-motion` para não incomodar quem prefere telas calmas."
+    ],
+    "pontosEn": [
+      "Animating width, height, or margin forces full browser layout recalculations every frame.",
+      "`transform` and `opacity` run on the compositor layer for smooth 60fps motion.",
+      "Always respect `prefers-reduced-motion` for motion-sensitive users."
+    ],
+    "palavrasUteis": [
+      { "word": "compositor", "meaningPt": "camada rápida da placa de vídeo no navegador" },
+      { "word": "layout shift", "meaningPt": "salto/empurrão inesperado na página" },
+      { "word": "easing", "meaningPt": "curva de aceleração suave da animação" },
+      { "word": "duration", "meaningPt": "tempo que a transição dura (ms)" },
+      { "word": "vestibular", "meaningPt": "sensibilidade ao movimento na tela" }
+    ]
+  },
+  {
+    "id": "art-b7-2",
+    "moduleId": "B7",
+    "titulo": "UX Design Portfolios",
+    "fonte": "Nielsen Norman Group",
+    "ano": 2024,
+    "tempoMin": 11,
+    "nivel": "medio",
+    "url": "https://www.nngroup.com/articles/ux-design-portfolios/",
+    "verificadoEm": "2026-12-04",
+    "porQueLerPt": "Mostra exatamente o que recrutadores olham em 2 minutos no seu portfólio e o que faz um case ser aprovado.",
+    "porQueLerEn": "Shows exactly what hiring managers scan in 2 minutes and what earns interview invites.",
+    "pontosPt": [
+      "Menos é mais: 2 ou 3 cases profundos contando decisões reais valem mais do que 12 projetos rasos.",
+      "Mostre seu papel exato, o que deu errado no caminho e o que você mudou ao ouvir usuários ou dados.",
+      "Deixe fácil de escanear no celular, com títulos informativos e comparativos antes/depois."
+    ],
+    "pontosEn": [
+      "Quality beats quantity: 2–3 focused case studies explaining real trade-offs beat 12 shallow ones.",
+      "State your exact role, what went wrong, and what you changed after seeing data or user feedback.",
+      "Keep case studies mobile-scannable with clear headings and before/after visuals."
+    ],
+    "palavrasUteis": [
+      { "word": "case study", "meaningPt": "estudo de caso contando o processo" },
+      { "word": "outcome", "meaningPt": "resultado / impacto alcançado" },
+      { "word": "constraint", "meaningPt": "restrição de tempo, prazo ou tecnologia" },
+      { "word": "hiring manager", "meaningPt": "liderança que avalia e contrata" },
+      { "word": "rationale", "meaningPt": "justificativa / o porquê da escolha" }
+    ]
+  }
+]

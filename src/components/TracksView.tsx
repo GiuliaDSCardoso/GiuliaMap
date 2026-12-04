@@ -1,5 +1,6 @@
 import {
   ArrowRight,
+  BookOpen,
   CheckCircle2,
   Circle,
   Clock,
@@ -16,17 +17,20 @@ import {
   TRACKS,
 } from '../content/tracks'
 import type { ProgressState, TrackId } from '../content/types'
+import { GlossaryText } from './GlossaryContext'
 
 interface TracksViewProps {
   progress: ProgressState
   onOpenModule: (moduleId: string) => void
   onToggleModuleComplete: (moduleId: string) => void
+  onOpenGlossary: () => void
 }
 
 export function TracksView({
   progress,
   onOpenModule,
   onToggleModuleComplete,
+  onOpenGlossary,
 }: TracksViewProps) {
   const [selectedTrack, setSelectedTrack] = useState<TrackId | 'ALL'>('ALL')
   const [selectedJob, setSelectedJob] = useState<number | 'ALL'>('ALL')
@@ -72,16 +76,29 @@ export function TracksView({
             <h1 className="text-2xl sm:text-3xl font-bold mt-1">Seu caminho completo</h1>
           </div>
 
-          {nextModule && (
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
               type="button"
-              onClick={() => onOpenModule(nextModule.id)}
-              className="btn-primary text-sm shrink-0"
+              onClick={onOpenGlossary}
+              className="btn-secondary text-sm"
             >
-              <span>Continuar: {nextModule.id}</span>
-              <ArrowRight className="w-4 h-4" />
+              <BookOpen className="w-4 h-4 text-[var(--accent-slate)]" />
+              <span>{progress.language === 'pt' ? 'Meu glossário' : 'My glossary'}</span>
             </button>
-          )}
+
+            {nextModule && (
+              <button
+                type="button"
+                onClick={() => onOpenModule(nextModule.id)}
+                className="btn-primary text-sm"
+              >
+                <span>
+                  {progress.language === 'pt' ? 'Continuar' : 'Continue'}: {nextModule.id}
+                </span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            )}
+          </div>
         </div>
 
         <div
@@ -267,8 +284,8 @@ export function TracksView({
                           </span>
                           {mod.titulo}
                         </h3>
-                        <p className="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">
-                          {mod.porQueCurto}
+                        <p className="text-sm text-[var(--text-secondary)] mt-1">
+                          <GlossaryText text={mod.porQueCurto} />
                         </p>
                       </div>
 

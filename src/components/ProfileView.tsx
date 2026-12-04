@@ -1,7 +1,10 @@
 import {
   ArrowRight,
+  BookOpen,
   Compass,
   Download,
+  FlaskConical,
+  Languages,
   Moon,
   PenLine,
   Sun,
@@ -19,6 +22,8 @@ interface ProfileViewProps {
   schedule: ScheduledDay[]
   isDark: boolean
   onToggleTheme: () => void
+  onToggleLanguage: () => void
+  onOpenGlossary: () => void
   onUpdateConfig: (patch: Partial<ScheduleConfig>) => void
   onReorganizeFromToday: () => void
   onOpenModule: (moduleId: string) => void
@@ -32,6 +37,8 @@ export function ProfileView({
   schedule,
   isDark,
   onToggleTheme,
+  onToggleLanguage,
+  onOpenGlossary,
   onUpdateConfig,
   onReorganizeFromToday,
   onOpenModule,
@@ -102,36 +109,73 @@ export function ProfileView({
         </button>
       </section>
 
-      {/* Quick clear preferences: Theme, Restore Backup, Replay Tour */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-3">
+      {/* Quick clear preferences: Theme, Language, Glossary, Restore, Replay Tour */}
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="card p-4 flex flex-col justify-between gap-3">
           <div>
-            <h2 className="text-sm font-bold">Aparência da tela</h2>
+            <h2 className="text-sm font-bold">Aparência</h2>
             <p className="text-xs text-[var(--text-secondary)] mt-1">
-              Agora está no modo <strong>{isDark ? 'noturno' : 'claro'}</strong>.
+              Modo atual: <strong>{isDark ? 'noturno' : 'claro'}</strong>.
             </p>
           </div>
-          <button type="button" onClick={onToggleTheme} className="btn-secondary text-sm w-full">
+          <button type="button" onClick={onToggleTheme} className="btn-secondary text-xs w-full">
             {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-            <span>{isDark ? 'Mudar para modo claro' : 'Mudar para modo noturno'}</span>
+            <span>{isDark ? 'Modo claro' : 'Modo noturno'}</span>
           </button>
         </div>
 
         <div className="card p-4 flex flex-col justify-between gap-3">
           <div>
-            <h2 className="text-sm font-bold">Trazer de outro aparelho</h2>
+            <h2 className="text-sm font-bold">Idioma (treino EN)</h2>
             <p className="text-xs text-[var(--text-secondary)] mt-1">
-              Importe seu arquivo JSON salvo no celular ou computador.
+              Atual: <strong>{progress.language === 'pt' ? 'Português' : 'English'}</strong>.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => fileRef.current?.click()}
-            className="btn-secondary text-sm w-full"
-          >
-            <Upload className="w-4 h-4" />
-            <span>Restaurar cópia (JSON)</span>
+          <button type="button" onClick={onToggleLanguage} className="btn-secondary text-xs w-full">
+            <Languages className="w-4 h-4 text-[var(--accent-slate)]" />
+            <span>{progress.language === 'pt' ? 'Traduzir p/ English' : 'Mudar p/ Português'}</span>
           </button>
+        </div>
+
+        <div className="card p-4 flex flex-col justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-bold">Meu glossário</h2>
+            <p className="text-xs text-[var(--text-secondary)] mt-1">
+              {Object.values(progress.glossaryStatus).filter((v) => v === 'learned').length} aprendidos ·{' '}
+              {Object.values(progress.glossaryStatus).filter((v) => v === 'doubt').length} dúvidas.
+            </p>
+          </div>
+          <button type="button" onClick={onOpenGlossary} className="btn-secondary text-xs w-full">
+            <BookOpen className="w-4 h-4 text-[var(--accent-sage)]" />
+            <span>Abrir glossário</span>
+          </button>
+        </div>
+
+        <div className="card p-4 flex flex-col justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-bold">Backup & Tour</h2>
+            <p className="text-xs text-[var(--text-secondary)] mt-1">
+              Traga seu JSON ou reveja o tour.
+            </p>
+          </div>
+          <div className="flex gap-1.5">
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              className="btn-secondary text-xs flex-1 px-2"
+            >
+              <Upload className="w-3.5 h-3.5" />
+              <span>Restaurar</span>
+            </button>
+            <button
+              type="button"
+              onClick={onReplayTour}
+              className="btn-secondary text-xs flex-1 px-2"
+            >
+              <Compass className="w-3.5 h-3.5" />
+              <span>Tour</span>
+            </button>
+          </div>
           <input
             ref={fileRef}
             type="file"
@@ -140,20 +184,43 @@ export function ProfileView({
             className="hidden"
           />
         </div>
-
-        <div className="card p-4 flex flex-col justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-bold">Ajuda rápida</h2>
-            <p className="text-xs text-[var(--text-secondary)] mt-1">
-              Reveja as 3 telas de apresentação do app quando quiser.
-            </p>
-          </div>
-          <button type="button" onClick={onReplayTour} className="btn-secondary text-sm w-full">
-            <Compass className="w-4 h-4" />
-            <span>Rever tour de 3 telas</span>
-          </button>
-        </div>
       </section>
+
+      {/* Portfolio Labs saved by user */}
+      {Object.entries(progress.labProgress).some(([, l]) => l.savedToPortfolio) && (
+        <section className="card p-5 flex flex-col gap-3">
+          <h2 className="text-lg font-bold flex items-center gap-2">
+            <FlaskConical className="w-5 h-5 text-[var(--accent-sage)]" />
+            <span>Laboratórios guardados no meu portfólio</span>
+          </h2>
+          <div className="flex flex-col gap-2">
+            {Object.entries(progress.labProgress)
+              .filter(([, l]) => l.savedToPortfolio)
+              .map(([modId, l]) => (
+                <div key={modId} className="card-subtle p-3.5 flex items-center justify-between gap-2">
+                  <div>
+                    <p className="text-sm font-bold">
+                      {modId} · {MODULES_BY_ID[modId]?.titulo}
+                    </p>
+                    {l.reflection && (
+                      <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                        Por que funcionou: {l.reflection}
+                      </p>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onOpenModule(modId)}
+                    className="btn-ghost text-xs shrink-0"
+                  >
+                    <span>Ver lab</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ))}
+          </div>
+        </section>
+      )}
 
       {backupMsg && (
         <p

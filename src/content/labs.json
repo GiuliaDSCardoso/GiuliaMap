@@ -1,0 +1,243 @@
+[
+  {
+    "moduleId": "A1",
+    "tituloPt": "Laboratório A1 — HTML Semântico e Acessibilidade",
+    "tituloEn": "Lab A1 — Semantic HTML & Accessibility",
+    "demoType": "a1-semantic",
+    "porQueAcontecePt": "Uma <div> é só uma caixa vazia para o navegador: ela não recebe foco da tecla Tab, não dispara com Enter ou Espaço e o leitor de tela não avisa que é clicável. Um <button> nativo entrega teclado, foco visível e anúncio de voz de graça, sem 1 linha de gambiarra.",
+    "porQueAconteceEn": "A <div> is just an empty box to the browser: it skips Tab focus, ignores Enter/Space, and screen readers won’t call it a button. A native <button> gives keyboard support, focus ring, and spoken semantics for free.",
+    "editor": {
+      "objetivoPt": "Troque a <div> clicável por um <button> real e conecte o campo de e-mail a um <label> acessível.",
+      "objetivoEn": "Replace the clickable <div> with a real <button> and connect the email input to an accessible <label>.",
+      "starterCode": "<form class=\"box\">\n  <p>Seu e-mail</p>\n  <input id=\"email\" type=\"email\" placeholder=\"giulia@exemplo.com\" />\n\n  <!-- Troque esta div por um button de verdade -->\n  <div class=\"btn\" onclick=\"alert('Enviado!')\">\n    Salvar cadastro\n  </div>\n</form>\n\n<style>\n  body { font-family: system-ui; padding: 16px; background: #faf8f2; color: #1e241f; }\n  .box { display: grid; gap: 10px; max-width: 300px; }\n  input { padding: 10px; border: 1.5px solid #999; border-radius: 8px; font-size: 16px; }\n  .btn, button { padding: 11px 16px; border: 0; border-radius: 8px; background: #c84b31; color: #fff; font-weight: 700; cursor: pointer; font-size: 15px; }\n  button:focus-visible { outline: 3px solid #246349; outline-offset: 2px; }\n</style>",
+      "solutionCode": "<form class=\"box\" onsubmit=\"event.preventDefault(); alert('Enviado!')\">\n  <label for=\"email\">Seu e-mail</label>\n  <input id=\"email\" type=\"email\" placeholder=\"giulia@exemplo.com\" />\n\n  <button type=\"submit\">\n    Salvar cadastro\n  </button>\n</form>\n\n<style>\n  body { font-family: system-ui; padding: 16px; background: #faf8f2; color: #1e241f; }\n  .box { display: grid; gap: 10px; max-width: 300px; }\n  input { padding: 10px; border: 1.5px solid #999; border-radius: 8px; font-size: 16px; }\n  button { padding: 11px 16px; border: 0; border-radius: 8px; background: #c84b31; color: #fff; font-weight: 700; cursor: pointer; font-size: 15px; }\n  button:focus-visible { outline: 3px solid #246349; outline-offset: 2px; }\n</style>",
+      "solutionWhyPt": "Usar <label for=\"email\"> liga o texto ao <input id=\"email\"> (inclusive aumenta a área clicável), e <button> dá foco no teclado, disparo via Enter/Espaço e papel semântico de botão.",
+      "hints": [
+        "Pista 1: Procure duas tags no HTML que hoje são genéricas (<p> e <div class=\"btn\">). Qual tag nativa existe para cada uma?",
+        "Pista 2: Troque <p>Seu e-mail</p> por <label for=\"email\">Seu e-mail</label> e troque <div class=\"btn\" ...>...</div> por <button type=\"submit\">...</button>."
+      ],
+      "checks": [
+        {
+          "id": "has-button",
+          "kind": "dom",
+          "selector": "button",
+          "passMsg": "Boa! Seu botão agora é um <button> de verdade e funciona com Tab, Enter e Espaço.",
+          "failMsg": "Quase. Ainda não encontrei um <button> real. Troque a <div class=\"btn\"> por <button>."
+        },
+        {
+          "id": "no-div-btn",
+          "kind": "dom-absent",
+          "selector": "div.btn",
+          "passMsg": "Perfeito! A <div> clicável foi removida.",
+          "failMsg": "Ainda sobrou a <div class=\"btn\"> no código. Substitua ela pelo <button>."
+        },
+        {
+          "id": "has-label",
+          "kind": "dom-label-for",
+          "inputId": "email",
+          "passMsg": "Ótimo! O campo de e-mail está ligado a um <label> que leitores de tela anunciam.",
+          "failMsg": "Falta conectar um <label for=\"email\"> ao <input id=\"email\"> (ou envolver o input dentro de <label>)."
+        }
+      ]
+    },
+    "quizzes": [
+      {
+        "id": "q-a1-mc",
+        "type": "multiple-choice",
+        "enunciado": "Você precisa criar um controle que abre um menu de filtros na página. Qual elemento HTML escolher primeiro?",
+        "options": [
+          {
+            "label": "<div class=\"botao\" onClick={abrir}>Filtros</div>",
+            "correct": false,
+            "why": "Uma <div> não recebe foco do Tab nem responde a Enter/Espaço sozinha, excluindo quem navega pelo teclado."
+          },
+          {
+            "label": "<button type=\"button\" onClick={abrir}>Filtros</button>",
+            "correct": true,
+            "why": "Correto! <button> executa ações na página e já vem com foco, teclado e papel semântico prontos."
+          },
+          {
+            "label": "<a href=\"#\" onClick={abrir}>Filtros</a>",
+            "correct": false,
+            "why": "Links (<a>) servem para navegar para outro endereço/seção; usar <a> para abrir um menu confunde leitores de tela e não dispara com Espaço."
+          }
+        ]
+      },
+      {
+        "id": "q-a1-bug",
+        "type": "find-bug",
+        "enunciado": "Ache o erro: clique na linha abaixo que quebra a acessibilidade no teclado.",
+        "lines": [
+          "<main>",
+          "  <h1>Minha conta</h1>",
+          "  <div onClick=\"salvar()\">Salvar alterações</div>",
+          "  <p>Seus dados ficam protegidos.</p>",
+          "</main>"
+        ],
+        "bugLineIndex": 2,
+        "explanation": "A linha 3 usa <div onClick> em vez de <button>. Quem navega com Tab ou leitor de tela não consegue alcançar nem acionar essa ação."
+      },
+      {
+        "id": "q-a1-short",
+        "type": "short-answer",
+        "enunciado": "Explique em 1 frase simples: por que colocar alt=\"\" vazio em uma imagem puramente decorativa?",
+        "expectedKeywords": ["leitor", "pula", "ignora", "decorat", "ruído", "polui", "voz"],
+        "goodExample": "Porque assim o leitor de tela ignora a imagem decorativa em vez de ler o nome do arquivo ou poluir a navegação com informação sem utilidade."
+      }
+    ]
+  },
+  {
+    "moduleId": "B1",
+    "tituloPt": "Laboratório B1 — Contraste, Tipografia e Espaçamento no UI",
+    "tituloEn": "Lab B1 — Contrast, Typography & Spacing in UI",
+    "demoType": "b1-ui",
+    "porQueAcontecePt": "Quando tudo tem texto cinza clarinho, fonte pequena e elementos colados, o cérebro gasta energia só para decifrar a tela. Contraste >= 4.5:1, corpo >= 16px e respiro em múltiplos de 4/8px deixam a hierarquia óbvia em 2 segundos — inclusive sob sol forte ou baixa visão.",
+    "porQueAconteceEn": "Pale gray text, tiny fonts, and cramped elements drain mental energy. Contrast >= 4.5:1, >= 16px body size, and 4/8px spacing make hierarchy effortless even in bright sun or low vision.",
+    "editor": {
+      "objetivoPt": "Conserte este cartão: aumente o contraste do texto (cor mais escura), suba a fonte do parágrafo para pelo menos 16px e dê respiro interno (padding >= 16px).",
+      "objetivoEn": "Fix this card: darken text for readable contrast, raise paragraph font-size to at least 16px, and give >= 16px padding.",
+      "starterCode": "<article class=\"card\">\n  <h2>Resumo da semana</h2>\n  <p class=\"texto\">Você concluiu 3 missões práticas e escreveu 2 anotações.</p>\n  <button class=\"cta\">Continuar trilha</button>\n</article>\n\n<style>\n  body { font-family: system-ui; padding: 16px; background: #f5f2e9; }\n  .card {\n    background: #ffffff;\n    border: 1px solid #dfd8c8;\n    border-radius: 14px;\n    padding: 6px;\n    max-width: 320px;\n  }\n  h2 { margin: 0 0 6px; color: #1e241f; font-size: 20px; }\n  .texto {\n    color: #b8b8b8;\n    font-size: 12px;\n    line-height: 1.5;\n    margin: 0 0 12px;\n  }\n  .cta {\n    background: #c84b31;\n    color: #ffffff;\n    border: 0;\n    border-radius: 10px;\n    padding: 10px 16px;\n    font-weight: 700;\n    font-size: 15px;\n  }\n</style>",
+      "solutionCode": "<article class=\"card\">\n  <h2>Resumo da semana</h2>\n  <p class=\"texto\">Você concluiu 3 missões práticas e escreveu 2 anotações.</p>\n  <button class=\"cta\">Continuar trilha</button>\n</article>\n\n<style>\n  body { font-family: system-ui; padding: 16px; background: #f5f2e9; }\n  .card {\n    background: #ffffff;\n    border: 1px solid #dfd8c8;\n    border-radius: 14px;\n    padding: 20px;\n    max-width: 320px;\n  }\n  h2 { margin: 0 0 8px; color: #1e241f; font-size: 20px; }\n  .texto {\n    color: #3f4740;\n    font-size: 16px;\n    line-height: 1.6;\n    margin: 0 0 16px;\n  }\n  .cta {\n    background: #c84b31;\n    color: #ffffff;\n    border: 0;\n    border-radius: 10px;\n    padding: 12px 16px;\n    font-weight: 700;\n    font-size: 15px;\n  }\n</style>",
+      "solutionWhyPt": "Escurecer `.texto` para `#3f4740` eleva o contraste acima de 9:1 (muito além do mínimo 4.5:1), 16px garante conforto no celular e `padding: 20px` cria respiro calmo.",
+      "hints": [
+        "Pista 1: Olhe 3 propriedades no CSS: `padding` em `.card`, e `color` + `font-size` em `.texto`.",
+        "Pista 2: Troque `padding: 6px` por `padding: 20px`, `font-size: 12px` por `font-size: 16px` e `color: #b8b8b8` por uma cor escura como `#3f4740`."
+      ],
+      "checks": [
+        {
+          "id": "card-padding",
+          "kind": "style-min-px",
+          "selector": ".card",
+          "prop": "paddingTop",
+          "min": 16,
+          "passMsg": "Boa! O cartão ganhou respiro interno confortável (>= 16px).",
+          "failMsg": "O cartão ainda está apertado. Aumente o `padding` de `.card` para pelo menos 16px."
+        },
+        {
+          "id": "text-size",
+          "kind": "style-min-px",
+          "selector": ".texto",
+          "prop": "fontSize",
+          "min": 16,
+          "passMsg": "Perfeito! O texto está confortável para leitura no celular (>= 16px).",
+          "failMsg": "O texto em `.texto` ainda está pequeno (< 16px). Aumente `font-size` para 16px ou mais."
+        },
+        {
+          "id": "text-contrast",
+          "kind": "contrast-min",
+          "selector": ".texto",
+          "bgSelector": ".card",
+          "minRatio": 4.5,
+          "passMsg": "Excelente! O contraste do texto passou com folga na WCAG AA (>= 4.5:1).",
+          "failMsg": "O cinza de `.texto` ainda está claro demais sobre o fundo branco. Escureça a `color` (ex.: `#444` ou `#2d332e`)."
+        }
+      ]
+    },
+    "quizzes": [
+      {
+        "id": "q-b1-order",
+        "type": "order-steps",
+        "enunciado": "Ordene os 3 passos para melhorar uma tela bagunçada (do mais importante primeiro):",
+        "steps": [
+          "1. Definir qual é a ÚNICA ação principal da tela",
+          "2. Agrupar itens relacionados usando espaçamento (4/8px) em vez de bordas",
+          "3. Conferir contraste WCAG AA e tamanho mínimo de 16px no celular"
+        ]
+      },
+      {
+        "id": "q-b1-mc",
+        "type": "multiple-choice",
+        "enunciado": "Por que nunca devemos usar APENAS cor (ex.: só borda vermelha) para avisar erro em um campo?",
+        "options": [
+          {
+            "label": "Porque pessoas com daltonismo ou tela sob sol forte podem não distinguir a cor sem ícone e mensagem escrita.",
+            "correct": true,
+            "why": "Exato! Combinar cor + ícone + texto explicando como corrigir torna o aviso claro para todo mundo."
+          },
+          {
+            "label": "Porque navegadores antigos não suportam a cor vermelha no CSS.",
+            "correct": false,
+            "why": "Todos os navegadores suportam cores CSS; o problema é acessibilidade humana e clareza."
+          },
+          {
+            "label": "Porque bordas vermelhas deixam o bundle JavaScript mais pesado.",
+            "correct": false,
+            "why": "Cor CSS não afeta peso de JavaScript — o motivo real é inclusão e compreensão imediata."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "moduleId": "A2",
+    "tituloPt": "Laboratório A2 — Estados Seguros e Validação (TypeScript / JS)",
+    "tituloEn": "Lab A2 — Safe States & Validation (TypeScript / JS)",
+    "demoType": "a2-ts",
+    "porQueAcontecePt": "Usar vários booleanos soltos (`loading`, `erro`, `dados`) permite estados impossíveis que quebram a tela na mão do usuário. Modelar 1 campo único `status` + validar dados vindos da API impede travamentos silenciosos.",
+    "porQueAconteceEn": "Scattered booleans (`loading`, `error`, `data`) allow impossible UI states to overlap. A single `status` tag plus runtime boundary checks keep your UI predictable.",
+    "editor": {
+      "objetivoPt": "Complete a função `mensagemDeEstado(estado)` para retornar um texto amigável em cada caso (`loading`, `error`, `success`) usando o campo `status`.",
+      "objetivoEn": "Finish `mensagemDeEstado(estado)` to return a clear message for each `status` (`loading`, `error`, `success`).",
+      "starterCode": "<div id=\"saida\"></div>\n<script>\n  // Complete o switch abaixo tratando 'loading', 'error' e 'success'\n  function mensagemDeEstado(estado) {\n    if (estado.status === 'loading') {\n      return 'Carregando dados...';\n    }\n    // TODO: trate estado.status === 'error' (usando estado.motivo)\n    // TODO: trate estado.status === 'success' (usando estado.total)\n    return '';\n  }\n\n  window.__testFn = mensagemDeEstado;\n  document.getElementById('saida').innerText =\n    mensagemDeEstado({ status: 'loading' }) + '\\n' +\n    mensagemDeEstado({ status: 'error', motivo: 'Sem internet' }) + '\\n' +\n    mensagemDeEstado({ status: 'success', total: 4 });\n</script>\n<style>\n  body { font-family: ui-monospace, monospace; padding: 16px; background: #faf8f2; color: #1e241f; line-height: 1.7; }\n</style>",
+      "solutionCode": "<div id=\"saida\"></div>\n<script>\n  function mensagemDeEstado(estado) {\n    switch (estado.status) {\n      case 'loading':\n        return 'Carregando dados...';\n      case 'error':\n        return 'Erro: ' + estado.motivo;\n      case 'success':\n        return 'Pronto: ' + estado.total + ' itens encontrados';\n      default:\n        return 'Estado desconhecido';\n    }\n  }\n\n  window.__testFn = mensagemDeEstado;\n  document.getElementById('saida').innerText =\n    mensagemDeEstado({ status: 'loading' }) + '\\n' +\n    mensagemDeEstado({ status: 'error', motivo: 'Sem internet' }) + '\\n' +\n    mensagemDeEstado({ status: 'success', total: 4 });\n</script>\n<style>\n  body { font-family: ui-monospace, monospace; padding: 16px; background: #faf8f2; color: #1e241f; line-height: 1.7; }\n</style>",
+      "solutionWhyPt": "Checar `estado.status` garante que você só acessa `estado.motivo` no caso de erro e `estado.total` no caso de sucesso — exatamente como o narrowing de Uniões Discriminadas funciona no TypeScript.",
+      "hints": [
+        "Pista 1: Adicione mais dois `if` (ou um `switch (estado.status)`) para `'error'` e `'success'`.",
+        "Pista 2: Quando `estado.status === 'error'`, retorne um texto contendo `estado.motivo`; quando `'success'`, retorne um texto contendo `estado.total`."
+      ],
+      "checks": [
+        {
+          "id": "fn-loading",
+          "kind": "fn-call",
+          "input": { "status": "loading" },
+          "expectIncludes": "carreg",
+          "passMsg": "Boa! O estado `loading` mostra aviso claro de carregamento.",
+          "failMsg": "Para `{ status: 'loading' }`, retorne um texto avisando que está carregando."
+        },
+        {
+          "id": "fn-error",
+          "kind": "fn-call",
+          "input": { "status": "error", "motivo": "Sem internet" },
+          "expectIncludes": "sem internet",
+          "passMsg": "Ótimo! O estado `error` usa `estado.motivo` na mensagem.",
+          "failMsg": "No caso `status === 'error'`, retorne uma frase incluindo `estado.motivo`."
+        },
+        {
+          "id": "fn-success",
+          "kind": "fn-call",
+          "input": { "status": "success", "total": 4 },
+          "expectIncludes": "4",
+          "passMsg": "Perfeito! O estado `success` mostra a quantidade (`estado.total`).",
+          "failMsg": "No caso `status === 'success'`, retorne uma frase incluindo `estado.total`."
+        }
+      ]
+    },
+    "quizzes": [
+      {
+        "id": "q-a2-blank",
+        "type": "fill-blank",
+        "enunciado": "Complete a lacuna para escolher o tipo seguro quando você ainda não sabe o formato de um JSON externo:",
+        "codeTemplate": "function lerEntrada(valor: _____) { if (typeof valor === 'string') return valor.trim(); }",
+        "acceptedAnswers": ["unknown"],
+        "explanation": "`unknown` obriga você a validar (`typeof`, Zod, etc.) antes de usar o valor; `any` desligaria o TypeScript e esconderia bugs."
+      },
+      {
+        "id": "q-a2-mc",
+        "type": "multiple-choice",
+        "enunciado": "Você tipou a resposta da API com `interface User` no TypeScript. Isso impede o app de quebrar se o servidor mandar `null` por engano?",
+        "options": [
+          {
+            "label": "Não — os tipos TypeScript somem no build; por isso validamos dados externos em runtime com Zod.",
+            "correct": true,
+            "why": "Exatamente! TypeScript protege o código durante o desenvolvimento, e Zod protege a fronteira de dados reais em execução."
+          },
+          {
+            "label": "Sim — o navegador lê as interfaces TypeScript e bloqueia JSON inválido automaticamente.",
+            "correct": false,
+            "why": "O navegador só executa JavaScript; todas as `interface` e `type` são apagadas na compilação."
+          }
+        ]
+      }
+    ]
+  }
+]

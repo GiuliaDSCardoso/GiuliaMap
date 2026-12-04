@@ -1,6 +1,7 @@
 import {
   Award,
   Compass,
+  Languages,
   Map,
   Moon,
   Sun,
@@ -9,7 +10,10 @@ import {
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AchievementsView } from './components/AchievementsView'
+import { FloatingPomodoro } from './components/FloatingPomodoro'
 import { FocusView } from './components/FocusView'
+import { GlossaryProvider } from './components/GlossaryContext'
+import { GlossaryView } from './components/GlossaryView'
 import { ModuleDetailView } from './components/ModuleDetailView'
 import { ProfileView } from './components/ProfileView'
 import { TodayView } from './components/TodayView'
@@ -17,7 +21,15 @@ import { TracksView } from './components/TracksView'
 import { UndoToast, type UndoNotice } from './components/UndoToast'
 import { WelcomeTour } from './components/WelcomeTour'
 import { MODULES_BY_ID } from './content/tracks'
-import type { ProgressState, ScheduleConfig } from './content/types'
+import type {
+  FocusAudioPrefs,
+  GlossaryEntry,
+  LabProgressEntry,
+  PomodoroPrefs,
+  ProgressState,
+  ScheduleConfig,
+} from './content/types'
+import { t } from './lib/i18n'
 import { buildYearSchedule, getTodayISO, getTodayScheduledDay } from './lib/scheduler'
 import { loadProgress, saveProgress, touchActiveToday } from './lib/storage'
 
@@ -26,16 +38,9 @@ type Tab = 'today' | 'tracks' | 'focus' | 'achievements' | 'profile'
 interface RouteState {
   tab: Tab
   moduleId?: string
+  glossaryOpen?: boolean
   originTab?: Tab
 }
-
-const NAV_ITEMS: Array<{ id: Tab; label: string; icon: typeof Compass; hash: string }> = [
-  { id: 'today', label: 'Hoje', icon: Compass, hash: '#hoje' },
-  { id: 'tracks', label: 'Trilhas', icon: Map, hash: '#trilhas' },
-  { id: 'focus', label: 'Foco', icon: Timer, hash: '#foco' },
-  { id: 'achievements', label: 'Conquistas', icon: Award, hash: '#conquistas' },
-  { id: 'profile', label: 'Eu', icon: User, hash: '#eu' },
-]
 
 function parseHash(): RouteState {
   const hash = window.location.hash.replace(/^#/, '')
@@ -43,6 +48,7 @@ function parseHash(): RouteState {
     const id = hash.slice('modulo/'.length).toUpperCase()
     if (MODULES_BY_ID[id]) return { tab: 'tracks', moduleId: id, originTab: 'tracks' }
   }
+  if (hash === 'glossario') return { tab: 'tracks', glossaryOpen: true, originTab: 'tracks' }
   if (hash === 'trilhas') return { tab: 'tracks' }
   if (hash === 'foco') return { tab: 'focus' }
   if (hash === 'conquistas') return { tab: 'achievements' }
@@ -50,34 +56,42 @@ function parseHash(): RouteState {
   return { tab: 'today' }
 }
 
-const TAB_BACK_LABELS: Record<Tab, string> = {
-  today: 'Voltar para Hoje',
-  tracks: 'Voltar para Trilhas',
-  focus: 'Voltar para Foco',
-  achievements: 'Voltar para Conquistas',
-  profile: 'Voltar para Eu',
+const DEFAULT_LAB: LabProgressEntry = {
+  editorAttempts: 0,
+  editorSolved: false,
+  quizSolvedIds: [],
+  quizWrongIds: [],
 }
 
 export default function App() {
   const [route, setRoute] = useState<RouteState>(() => parseHash())
   const [progress, setProgress] = useState<ProgressState>(() => loadProgress())
-  const [focusStartBreak, setFocusStartBreak] = useState(false)
   const [undoNotice, setUndoNotice] = useState<UndoNotice | null>(null)
+  const [pomodoroOpenSignal, setPomodoroOpenSignal] = useState(0)
+  const [pomodoroBreakSignal, setPomodoroBreakSignal] = useState(0)
   const undoTimerRef = useRef<number | null>(null)
 
   const [isDark, setIsDark] = useState<boolean>(() =>
     document.documentElement.classList.contains('dark'),
   )
 
+  const lang = progress.language
+
   useEffect(() => {
     saveProgress(progress)
   }, [progress])
 
   useEffect(() => {
+    document.documentElement.lang = lang === 'en' ? 'en' : 'pt-BR'
+  }, [lang])
+
+  useEffect(() => {
     const onHashChange = () => {
       setRoute((prev) => {
         const parsed = parseHash()
-        return parsed.moduleId ? { ...parsed, originTab: prev.originTab ?? prev.tab } : parsed
+        return parsed.moduleId || parsed.glossaryOpen
+          ? { ...parsed, originTab: prev.originTab ?? prev.tab }
+          : parsed
       })
     }
     window.addEventListener('hashchange', onHashChange)
@@ -109,8 +123,31 @@ export default function App() {
     })
   }
 
+  const toggleLanguage = () => {
+    setProgress((prev) => ({
+      ...prev,
+      language: prev.language === 'pt' ? 'en' : 'pt',
+    }))
+  }
+
+  const navItems: Array<{ id: Tab; label: string; icon: typeof Compass; hash: string }> = [
+    { id: 'today', label: t(lang, 'navToday'), icon: Compass, hash: '#hoje' },
+    { id: 'tracks', label: t(lang, 'navTracks'), icon: Map, hash: '#trilhas' },
+    { id: 'focus', label: t(lang, 'navFocus'), icon: Timer, hash: '#foco' },
+    { id: 'achievements', label: t(lang, 'navAchievements'), icon: Award, hash: '#conquistas' },
+    { id: 'profile', label: t(lang, 'navMe'), icon: User, hash: '#eu' },
+  ]
+
+  const backLabels: Record<Tab, string> = {
+    today: lang === 'pt' ? 'Voltar para Hoje' : 'Back to Today',
+    tracks: lang === 'pt' ? 'Voltar para Trilhas' : 'Back to Tracks',
+    focus: lang === 'pt' ? 'Voltar para Foco' : 'Back to Focus',
+    achievements: lang === 'pt' ? 'Voltar para Conquistas' : 'Back to Badges',
+    profile: lang === 'pt' ? 'Voltar para Eu' : 'Back to Me',
+  }
+
   const navigateTab = (tab: Tab) => {
-    const item = NAV_ITEMS.find((n) => n.id === tab)
+    const item = navItems.find((n) => n.id === tab)
     if (item) window.location.hash = item.hash
     setRoute({ tab })
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -118,19 +155,29 @@ export default function App() {
 
   const openModule = (moduleId: string) => {
     if (!MODULES_BY_ID[moduleId]) return
-    const origin = route.moduleId ? route.originTab ?? route.tab : route.tab
+    const origin = route.moduleId || route.glossaryOpen ? route.originTab ?? route.tab : route.tab
     window.location.hash = `#modulo/${moduleId}`
     setRoute({ tab: origin, moduleId, originTab: origin })
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  const closeModule = () => {
+  const openGlossary = () => {
+    const origin = route.moduleId || route.glossaryOpen ? route.originTab ?? route.tab : route.tab
+    window.location.hash = '#glossario'
+    setRoute({ tab: origin, glossaryOpen: true, originTab: origin })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const closeSubView = () => {
     navigateTab(route.originTab ?? 'today')
   }
 
-  const goFocus = (startBreak = false) => {
-    setFocusStartBreak(startBreak)
-    navigateTab('focus')
+  const goFocusOrBreak = (startBreak = false) => {
+    if (startBreak) {
+      setPomodoroBreakSignal((n) => n + 1)
+    } else {
+      navigateTab('focus')
+    }
   }
 
   const schedule = useMemo(
@@ -153,10 +200,17 @@ export default function App() {
     setProgress({
       ...progress,
       completedModules,
+      points: exists ? Math.max(0, progress.points - 5) : progress.points + 5,
       activeDates: exists ? progress.activeDates : touchActiveToday(progress.activeDates),
     })
     showUndo(
-      exists ? `Módulo ${moduleId} voltou para pendente.` : `Módulo ${moduleId} marcado como feito.`,
+      exists
+        ? lang === 'pt'
+          ? `Módulo ${moduleId} voltou para pendente.`
+          : `Module ${moduleId} set back to pending.`
+        : lang === 'pt'
+          ? `Módulo ${moduleId} marcado como feito (+5 pts).`
+          : `Module ${moduleId} marked done (+5 pts).`,
       snapshot,
     )
   }
@@ -173,12 +227,19 @@ export default function App() {
         ...progress.completedSubtasks,
         [moduleId]: nextList,
       },
+      points: exists ? progress.points : progress.points + 2,
       activeDates: exists ? progress.activeDates : touchActiveToday(progress.activeDates),
     })
 
     if (subtaskKey === 'missao') {
       showUndo(
-        exists ? `Missão prática de ${moduleId} desmarcada.` : `Missão prática de ${moduleId} feita!`,
+        exists
+          ? lang === 'pt'
+            ? `Missão prática de ${moduleId} desmarcada.`
+            : `Practice mission for ${moduleId} unchecked.`
+          : lang === 'pt'
+            ? `Missão prática de ${moduleId} feita! (+2 pts)`
+            : `Practice mission for ${moduleId} done! (+2 pts)`,
         snapshot,
       )
     }
@@ -195,13 +256,108 @@ export default function App() {
     }))
   }
 
+  const handleMarkArticleRead = (moduleId: string, articleId: string, discoveryNote?: string) => {
+    setProgress((prev) => {
+      const already = prev.articlesRead.includes(articleId)
+      const existingNote = prev.learningNotes[moduleId] ?? ''
+      const nextNote = discoveryNote
+        ? existingNote.trim()
+          ? `${existingNote.trim()}\n• ${discoveryNote}`
+          : `• ${discoveryNote}`
+        : existingNote
+      return {
+        ...prev,
+        articlesRead: already ? prev.articlesRead : [...prev.articlesRead, articleId],
+        points: already ? prev.points : prev.points + 2,
+        learningNotes: discoveryNote
+          ? { ...prev.learningNotes, [moduleId]: nextNote }
+          : prev.learningNotes,
+        activeDates: touchActiveToday(prev.activeDates),
+      }
+    })
+  }
+
+  const handleUpdateLab = useCallback(
+    (
+      moduleId: string,
+      updater: (prev: LabProgressEntry) => LabProgressEntry,
+      pointsDelta = 0,
+    ) => {
+      setProgress((prev) => {
+        const current = prev.labProgress[moduleId] ?? { ...DEFAULT_LAB }
+        return {
+          ...prev,
+          labProgress: {
+            ...prev.labProgress,
+            [moduleId]: updater(current),
+          },
+          points: prev.points + pointsDelta,
+          activeDates: touchActiveToday(prev.activeDates),
+        }
+      })
+    },
+    [],
+  )
+
+  const handleGlossarySeen = useCallback((termId: string) => {
+    setProgress((prev) =>
+      prev.glossarySeen.includes(termId)
+        ? prev
+        : { ...prev, glossarySeen: [...prev.glossarySeen, termId] },
+    )
+  }, [])
+
+  const handleGlossaryLearned = useCallback((termId: string) => {
+    setProgress((prev) => {
+      const already = prev.glossaryStatus[termId] === 'learned'
+      return {
+        ...prev,
+        glossaryStatus: { ...prev.glossaryStatus, [termId]: 'learned' },
+        glossarySeen: prev.glossarySeen.includes(termId)
+          ? prev.glossarySeen
+          : [...prev.glossarySeen, termId],
+        points: already ? prev.points : prev.points + 1,
+        activeDates: touchActiveToday(prev.activeDates),
+      }
+    })
+  }, [])
+
+  const handleGlossaryDoubt = useCallback((termId: string) => {
+    setProgress((prev) => ({
+      ...prev,
+      glossaryStatus: { ...prev.glossaryStatus, [termId]: 'doubt' },
+      glossarySeen: prev.glossarySeen.includes(termId)
+        ? prev.glossarySeen
+        : [...prev.glossarySeen, termId],
+    }))
+  }, [])
+
+  const handleAddCustomTerm = (entry: GlossaryEntry) => {
+    setProgress((prev) => ({
+      ...prev,
+      customGlossary: [...prev.customGlossary, entry],
+      glossarySeen: [...prev.glossarySeen, entry.id],
+    }))
+  }
+
   const handleUpdateScheduleConfig = (patch: Partial<ScheduleConfig>) => {
     setProgress((prev) => ({
       ...prev,
-      scheduleConfig: {
-        ...prev.scheduleConfig,
-        ...patch,
-      },
+      scheduleConfig: { ...prev.scheduleConfig, ...patch },
+    }))
+  }
+
+  const handleUpdatePomodoroPrefs = (patch: Partial<PomodoroPrefs>) => {
+    setProgress((prev) => ({
+      ...prev,
+      pomodoroPrefs: { ...prev.pomodoroPrefs, ...patch },
+    }))
+  }
+
+  const handleUpdateAudioPrefs = (patch: Partial<FocusAudioPrefs>) => {
+    setProgress((prev) => ({
+      ...prev,
+      focusAudioPrefs: { ...prev.focusAudioPrefs, ...patch },
     }))
   }
 
@@ -209,264 +365,327 @@ export default function App() {
     const snapshot = progress
     setProgress({
       ...progress,
-      scheduleConfig: {
-        ...progress.scheduleConfig,
-        replanAnchorDate: getTodayISO(),
-      },
+      scheduleConfig: { ...progress.scheduleConfig, replanAnchorDate: getTodayISO() },
     })
-    showUndo('Plano reorganizado a partir de hoje.', snapshot)
+    showUndo(
+      lang === 'pt'
+        ? 'Plano reorganizado a partir de hoje.'
+        : 'Schedule replanned starting today.',
+      snapshot,
+    )
   }
 
   const handlePomodoroComplete = () => {
     setProgress((prev) => ({
       ...prev,
       pomodoroCount: prev.pomodoroCount + 1,
+      points: prev.points + 3,
       activeDates: touchActiveToday(prev.activeDates),
     }))
   }
 
-  const handleFinishTour = () => {
-    setProgress((prev) => ({ ...prev, tourSeen: true }))
-  }
-
-  const handleReplayTour = () => {
-    setProgress((prev) => ({ ...prev, tourSeen: false }))
-  }
-
-  const handleDismissTip = (tipId: string) => {
-    setProgress((prev) => ({
-      ...prev,
-      dismissedTips: prev.dismissedTips.includes(tipId)
-        ? prev.dismissedTips
-        : [...prev.dismissedTips, tipId],
-    }))
-  }
-
   const activeModule = route.moduleId ? MODULES_BY_ID[route.moduleId] : undefined
+  const scopeKey = route.glossaryOpen
+    ? `glossary-${lang}`
+    : activeModule
+      ? `mod-${activeModule.id}-${lang}`
+      : `tab-${route.tab}-${lang}`
 
   return (
-    <div className="min-h-dvh flex flex-col md:flex-row">
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 btn-primary text-sm"
-      >
-        Pular para o conteúdo
-      </a>
+    <GlossaryProvider
+      lang={lang}
+      scopeKey={scopeKey}
+      customEntries={progress.customGlossary}
+      glossaryStatus={progress.glossaryStatus}
+      onMarkSeen={handleGlossarySeen}
+      onMarkLearned={handleGlossaryLearned}
+      onMarkDoubt={handleGlossaryDoubt}
+    >
+      <div className="min-h-dvh flex flex-col md:flex-row">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 btn-primary text-sm"
+        >
+          {lang === 'pt' ? 'Pular para o conteúdo' : 'Skip to content'}
+        </a>
 
-      {/* Desktop & Tablet Fixed Left Sidebar (Sherwood cozy sanctuary style) */}
-      <aside
-        aria-label="Menu lateral"
-        className="hidden md:flex md:flex-col md:w-64 lg:w-68 shrink-0 sticky top-0 h-dvh border-r p-4 justify-between"
-        style={{
-          backgroundColor: 'var(--sidebar-bg)',
-          borderColor: 'var(--sidebar-border)',
-          color: 'var(--sidebar-text)',
-        }}
-      >
-        <div className="flex flex-col gap-6">
-          {/* Brand + Giulia cozy pixel avatar */}
-          <button
-            type="button"
-            onClick={() => navigateTab('today')}
-            className="flex items-center gap-3 p-2 rounded-2xl text-left cursor-pointer hover:bg-white/10 transition-colors"
-          >
-            <img
-              src="/art/giulia-avatar.jpg"
-              alt="Avatar pixel art da Giulia"
-              className="w-11 h-11 rounded-xl object-cover border-2 border-white/25 shrink-0"
-            />
-            <div className="min-w-0">
-              <span className="font-bold text-base tracking-tight block leading-tight">
-                GiuliaMap
+        {/* Desktop & Tablet Fixed Left Sidebar */}
+        <aside
+          aria-label="Menu lateral"
+          className="hidden md:flex md:flex-col md:w-64 lg:w-68 shrink-0 sticky top-0 h-dvh border-r p-4 justify-between"
+          style={{
+            backgroundColor: 'var(--sidebar-bg)',
+            borderColor: 'var(--sidebar-border)',
+            color: 'var(--sidebar-text)',
+          }}
+        >
+          <div className="flex flex-col gap-6">
+            <button
+              type="button"
+              onClick={() => navigateTab('today')}
+              className="flex items-center gap-3 p-2 rounded-2xl text-left cursor-pointer hover:bg-white/10 transition-colors"
+            >
+              <img
+                src="/art/giulia-avatar.jpg"
+                alt="Avatar pixel art da Giulia"
+                className="w-11 h-11 rounded-xl object-cover border-2 border-white/25 shrink-0"
+              />
+              <div className="min-w-0">
+                <span className="font-black text-base tracking-tight block leading-tight">
+                  GiuliaMap
+                </span>
+                <span className="meta-light text-[10px] block truncate opacity-80">
+                  {t(lang, 'appSubtitle')} · {progress.points} {t(lang, 'points')}
+                </span>
+              </div>
+            </button>
+
+            <nav aria-label="Navegação principal" className="flex flex-col gap-1.5">
+              {navItems.map(({ id, label, icon: Icon }) => {
+                const active = !activeModule && !route.glossaryOpen && route.tab === id
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => navigateTab(id)}
+                    aria-current={active ? 'page' : undefined}
+                    className="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-sm font-bold cursor-pointer transition-colors"
+                    style={
+                      active
+                        ? {
+                            backgroundColor: 'var(--sidebar-active-bg)',
+                            color: 'var(--sidebar-active-text)',
+                          }
+                        : { color: 'var(--sidebar-text)' }
+                    }
+                  >
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span>{label}</span>
+                  </button>
+                )
+              })}
+            </nav>
+          </div>
+
+          <div className="flex flex-col gap-2.5">
+            <div className="rounded-xl p-3 bg-white/10 text-xs leading-relaxed">
+              <span className="meta-light text-[10px] opacity-80 block mb-1">
+                {t(lang, 'gentleReminderTitle')}
               </span>
-              <span className="font-mono text-[11px] block truncate opacity-75">
-                Jardim de Estudos
-              </span>
+              {t(lang, 'gentleReminderBody')}
             </div>
-          </button>
 
-          {/* Same 5 items in exact same order */}
-          <nav aria-label="Navegação principal" className="flex flex-col gap-1.5">
-            {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
-              const active = !activeModule && route.tab === id
+            <div className="grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="min-h-[42px] px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 flex items-center justify-center gap-1.5 text-xs font-semibold cursor-pointer transition-colors"
+              >
+                {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+                <span>{isDark ? t(lang, 'lightShort') : t(lang, 'darkShort')}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleLanguage}
+                aria-label={t(lang, 'translateLabel')}
+                className="min-h-[42px] px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 flex items-center justify-center gap-1.5 text-xs font-semibold cursor-pointer transition-colors"
+              >
+                <Languages className="w-3.5 h-3.5" />
+                <span>{t(lang, 'translateBtn')}</span>
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        {/* Mobile Top Bar — 1-tap labeled Theme + 1-tap Translate! */}
+        <header className="md:hidden sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-page)]/95 backdrop-blur-md">
+          <div className="px-3.5 h-15 flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => navigateTab('today')}
+              className="flex items-center gap-2 cursor-pointer text-left min-h-[44px]"
+            >
+              <img
+                src="/art/giulia-avatar.jpg"
+                alt="Avatar da Giulia"
+                className="w-9 h-9 rounded-xl object-cover border border-[var(--border-strong)]"
+              />
+              <div>
+                <span className="font-black text-base tracking-tight block leading-none">
+                  GiuliaMap
+                </span>
+                <span className="meta-light text-[9px] text-[var(--text-muted)]">
+                  {progress.points} {t(lang, 'points')} · {t(lang, 'autoSaved')}
+                </span>
+              </div>
+            </button>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={toggleLanguage}
+                aria-label={t(lang, 'translateLabel')}
+                className="btn-secondary px-2.5 py-1.5 min-h-[40px] text-xs"
+              >
+                <Languages className="w-3.5 h-3.5 text-[var(--accent-slate)]" />
+                <span>{lang === 'pt' ? 'EN' : 'PT'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="btn-secondary px-2.5 py-1.5 min-h-[40px] text-xs"
+                aria-label={isDark ? t(lang, 'lightMode') : t(lang, 'darkMode')}
+              >
+                {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+                <span>{isDark ? t(lang, 'lightShort') : t(lang, 'darkShort')}</span>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        {/* Main Content */}
+        <main id="main-content" className="flex-1 px-4 sm:px-6 lg:px-8 pt-5 sm:pt-7 pb-32 md:pb-16">
+          {route.glossaryOpen ? (
+            <GlossaryView
+              lang={lang}
+              glossarySeen={progress.glossarySeen}
+              glossaryStatus={progress.glossaryStatus}
+              onBack={closeSubView}
+              onMarkLearned={handleGlossaryLearned}
+              onMarkDoubt={handleGlossaryDoubt}
+              onAddCustomTerm={handleAddCustomTerm}
+            />
+          ) : activeModule ? (
+            <ModuleDetailView
+              module={activeModule}
+              lang={lang}
+              backLabel={backLabels[route.originTab ?? 'today']}
+              progress={progress}
+              isDark={isDark}
+              onBack={closeSubView}
+              onOpenModule={openModule}
+              onGoFocus={goFocusOrBreak}
+              onToggleModuleComplete={handleToggleModuleComplete}
+              onToggleSubtask={handleToggleSubtask}
+              onUpdateLearningNote={handleUpdateLearningNote}
+              onMarkArticleRead={(articleId, note) =>
+                handleMarkArticleRead(activeModule.id, articleId, note)
+              }
+              onUpdateLab={handleUpdateLab}
+            />
+          ) : route.tab === 'today' ? (
+            <TodayView
+              todayEntry={todayEntry}
+              progress={progress}
+              onOpenModule={openModule}
+              onToggleModuleComplete={handleToggleModuleComplete}
+              onToggleMissionDone={(id) => handleToggleSubtask(id, 'missao')}
+              onGoFocus={goFocusOrBreak}
+              onReorganizeFromToday={handleReorganizeFromToday}
+              onDismissTip={(tipId) =>
+                setProgress((prev) => ({
+                  ...prev,
+                  dismissedTips: prev.dismissedTips.includes(tipId)
+                    ? prev.dismissedTips
+                    : [...prev.dismissedTips, tipId],
+                }))
+              }
+            />
+          ) : route.tab === 'tracks' ? (
+            <TracksView
+              progress={progress}
+              onOpenModule={openModule}
+              onToggleModuleComplete={handleToggleModuleComplete}
+              onOpenGlossary={openGlossary}
+            />
+          ) : route.tab === 'focus' ? (
+            <FocusView
+              lang={lang}
+              currentModule={activeModule ?? todayModule}
+              pomodoroCount={progress.pomodoroCount}
+              audioPrefs={progress.focusAudioPrefs}
+              pomodoroPrefs={progress.pomodoroPrefs}
+              onUpdateAudioPrefs={handleUpdateAudioPrefs}
+              onUpdatePomodoroPrefs={handleUpdatePomodoroPrefs}
+              onOpenFloatingPomodoro={() => setPomodoroOpenSignal((n) => n + 1)}
+              onOpenModule={openModule}
+            />
+          ) : route.tab === 'achievements' ? (
+            <AchievementsView
+              progress={progress}
+              onGoToday={() => navigateTab('today')}
+              onOpenTracks={() => navigateTab('tracks')}
+            />
+          ) : (
+            <ProfileView
+              progress={progress}
+              schedule={schedule}
+              isDark={isDark}
+              onToggleTheme={toggleTheme}
+              onToggleLanguage={toggleLanguage}
+              onOpenGlossary={openGlossary}
+              onUpdateConfig={handleUpdateScheduleConfig}
+              onReorganizeFromToday={handleReorganizeFromToday}
+              onOpenModule={openModule}
+              onImportProgress={(next) => setProgress(next)}
+              onReplayTour={() => setProgress((prev) => ({ ...prev, tourSeen: false }))}
+              onGoToday={() => navigateTab('today')}
+            />
+          )}
+        </main>
+
+        {/* Mobile Fixed Bottom Bar — EXACT same 5 items in EXACT same order */}
+        <nav
+          aria-label="Menu inferior"
+          className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-md"
+        >
+          <div className="grid grid-cols-5 px-1 py-1.5 gap-0.5">
+            {navItems.map(({ id, label, icon: Icon }) => {
+              const active = !activeModule && !route.glossaryOpen && route.tab === id
               return (
                 <button
                   key={id}
                   type="button"
                   onClick={() => navigateTab(id)}
                   aria-current={active ? 'page' : undefined}
-                  className="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-sm font-semibold cursor-pointer transition-colors"
-                  style={
+                  className={`min-h-[52px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold cursor-pointer transition-colors ${
                     active
-                      ? {
-                          backgroundColor: 'var(--sidebar-active-bg)',
-                          color: 'var(--sidebar-active-text)',
-                        }
-                      : {
-                          color: 'var(--sidebar-text)',
-                        }
-                  }
+                      ? 'text-[var(--accent-primary)] bg-[var(--accent-primary-soft)]'
+                      : 'text-[var(--text-secondary)]'
+                  }`}
                 >
-                  <Icon className="w-4 h-4 shrink-0" />
+                  <Icon className="w-5 h-5" />
                   <span>{label}</span>
                 </button>
               )
             })}
-          </nav>
-        </div>
-
-        {/* Bottom sidebar cozy tip + explicit labeled theme switch */}
-        <div className="flex flex-col gap-3">
-          <div className="rounded-xl p-3 bg-white/10 text-xs leading-relaxed">
-            <span className="font-mono uppercase text-[10px] opacity-75 block mb-1">
-              Lembrete gentil
-            </span>
-            Um passo de 5 minutos já conta como dia de estudo.
           </div>
+        </nav>
 
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 flex items-center justify-center gap-2 text-xs font-semibold cursor-pointer transition-colors"
-          >
-            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-            <span>{isDark ? 'Modo claro' : 'Modo noturno'}</span>
-          </button>
-        </div>
-      </aside>
+        {/* Global Draggable Floating Pomodoro across ALL pages */}
+        <FloatingPomodoro
+          lang={lang}
+          currentModule={activeModule ?? todayModule}
+          prefs={progress.pomodoroPrefs}
+          audioPrefs={progress.focusAudioPrefs}
+          externalOpenSignal={pomodoroOpenSignal}
+          externalStartBreakSignal={pomodoroBreakSignal}
+          onUpdatePrefs={handleUpdatePomodoroPrefs}
+          onCompleteFocusBlock={handlePomodoroComplete}
+          onOpenFocusArea={() => navigateTab('focus')}
+        />
 
-      {/* Mobile Top Bar (1-tap labeled Light/Dark button!) */}
-      <header className="md:hidden sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-page)]/95 backdrop-blur-md">
-        <div className="px-4 h-15 flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => navigateTab('today')}
-            className="flex items-center gap-2.5 cursor-pointer text-left min-h-[44px]"
-          >
-            <img
-              src="/art/giulia-avatar.jpg"
-              alt="Avatar da Giulia"
-              className="w-9 h-9 rounded-xl object-cover border border-[var(--border-strong)]"
-            />
-            <div>
-              <span className="font-bold text-base tracking-tight block leading-none">
-                GiuliaMap
-              </span>
-              <span className="font-mono text-[10px] text-[var(--text-muted)]">
-                Salvo sozinho
-              </span>
-            </div>
-          </button>
+        {/* Instant Undo toast */}
+        <UndoToast notice={undoNotice} onDismiss={() => setUndoNotice(null)} />
 
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="btn-secondary px-3 py-1.5 min-h-[40px] text-xs"
-            aria-label={isDark ? 'Trocar para modo claro' : 'Trocar para modo noturno'}
-          >
-            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-            <span>{isDark ? 'Claro' : 'Escuro'}</span>
-          </button>
-        </div>
-      </header>
-
-      {/* Main Content */}
-      <main id="main-content" className="flex-1 px-4 sm:px-6 lg:px-8 pt-5 sm:pt-7 pb-26 md:pb-12">
-        {activeModule ? (
-          <ModuleDetailView
-            module={activeModule}
-            backLabel={TAB_BACK_LABELS[route.originTab ?? 'today']}
-            progress={progress}
-            isDark={isDark}
-            onBack={closeModule}
-            onOpenModule={openModule}
-            onGoFocus={goFocus}
-            onToggleModuleComplete={handleToggleModuleComplete}
-            onToggleSubtask={handleToggleSubtask}
-            onUpdateLearningNote={handleUpdateLearningNote}
-          />
-        ) : route.tab === 'today' ? (
-          <TodayView
-            todayEntry={todayEntry}
-            progress={progress}
-            onOpenModule={openModule}
-            onToggleModuleComplete={handleToggleModuleComplete}
-            onToggleMissionDone={(id) => handleToggleSubtask(id, 'missao')}
-            onGoFocus={goFocus}
-            onReorganizeFromToday={handleReorganizeFromToday}
-            onDismissTip={handleDismissTip}
-          />
-        ) : route.tab === 'tracks' ? (
-          <TracksView
-            progress={progress}
-            onOpenModule={openModule}
-            onToggleModuleComplete={handleToggleModuleComplete}
-          />
-        ) : route.tab === 'focus' ? (
-          <FocusView
-            key={focusStartBreak ? 'break' : 'focus'}
-            currentModule={todayModule}
-            pomodoroCount={progress.pomodoroCount}
-            startInBreak={focusStartBreak}
-            onSessionComplete={handlePomodoroComplete}
-            onOpenModule={openModule}
-            onGoToday={() => navigateTab('today')}
-          />
-        ) : route.tab === 'achievements' ? (
-          <AchievementsView
-            progress={progress}
-            onGoToday={() => navigateTab('today')}
-            onOpenTracks={() => navigateTab('tracks')}
-          />
-        ) : (
-          <ProfileView
-            progress={progress}
-            schedule={schedule}
-            isDark={isDark}
-            onToggleTheme={toggleTheme}
-            onUpdateConfig={handleUpdateScheduleConfig}
-            onReorganizeFromToday={handleReorganizeFromToday}
-            onOpenModule={openModule}
-            onImportProgress={(next) => setProgress(next)}
-            onReplayTour={handleReplayTour}
-            onGoToday={() => navigateTab('today')}
-          />
-        )}
-      </main>
-
-      {/* Mobile Fixed Bottom Bar — EXACT same 5 items in EXACT same order */}
-      <nav
-        aria-label="Menu inferior"
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-md"
-      >
-        <div className="grid grid-cols-5 px-1 py-1.5 gap-0.5">
-          {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
-            const active = !activeModule && route.tab === id
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => navigateTab(id)}
-                aria-current={active ? 'page' : undefined}
-                className={`min-h-[52px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold cursor-pointer transition-colors ${
-                  active
-                    ? 'text-[var(--accent-primary)] bg-[var(--accent-primary-soft)]'
-                    : 'text-[var(--text-secondary)]'
-                }`}
-              >
-                <Icon className="w-5 h-5" />
-                <span>{label}</span>
-              </button>
-            )
-          })}
-        </div>
-      </nav>
-
-      {/* Instant Undo toast */}
-      <UndoToast notice={undoNotice} onDismiss={() => setUndoNotice(null)} />
-
-      {/* First-visit 3-screen welcome tour */}
-      <WelcomeTour open={!progress.tourSeen} onFinish={handleFinishTour} />
-    </div>
+        {/* First-visit 3-screen welcome tour */}
+        <WelcomeTour
+          open={!progress.tourSeen}
+          onFinish={() => setProgress((prev) => ({ ...prev, tourSeen: true }))}
+        />
+      </div>
+    </GlossaryProvider>
   )
 }

@@ -1,4 +1,5 @@
 export type TrackId = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H'
+export type AppLang = 'pt' | 'en'
 
 export interface MaterialCurado {
   titulo: string
@@ -81,11 +82,92 @@ export interface TargetJob {
 }
 
 export interface ScheduleConfig {
-  startDate: string // YYYY-MM-DD
-  weekdayHours: number // default 2
-  weekendHours: number // default 4
+  startDate: string
+  weekdayHours: number
+  weekendHours: number
   includeOptionalTrackF: boolean
-  replanAnchorDate?: string // YYYY-MM-DD
+  replanAnchorDate?: string
+}
+
+export interface GlossaryLocalized {
+  oQueE: string
+  exemplo: string
+  porQueImporta: string
+  saberMais: string
+}
+
+export interface GlossaryEntry {
+  id: string
+  termo: string
+  apelidos: string[]
+  trilha: TrackId
+  pt: GlossaryLocalized
+  en: GlossaryLocalized
+  linkVerificado?: string
+}
+
+export interface UsefulWord {
+  word: string
+  meaningPt: string
+}
+
+export interface CuratedArticle {
+  id: string
+  moduleId: string
+  titulo: string
+  fonte: string
+  ano: number
+  tempoMin: number
+  nivel: 'facil' | 'medio' | 'dificil'
+  comecePorEste?: boolean
+  url?: string
+  verificadoEm?: string
+  verificarLink?: boolean
+  termoBusca?: string
+  porQueLerPt: string
+  porQueLerEn: string
+  pontosPt: string[]
+  pontosEn: string[]
+  palavrasUteis: UsefulWord[]
+}
+
+export interface LabProgressEntry {
+  demoExplored?: boolean
+  editorAttempts: number
+  editorSolved: boolean
+  editorFirstTry?: boolean
+  editorCode?: string
+  reflection?: string
+  savedToPortfolio?: boolean
+  quizSolvedIds: string[]
+  quizWrongIds: string[]
+  nextReviewDate?: string
+}
+
+export interface SavedSpotifyPlaylist {
+  id: string
+  name: string
+  playlistId: string
+}
+
+export interface PomodoroPrefs {
+  focusMin: number
+  breakMin: number
+  soundId: 'sino' | 'acorde' | 'harpa' | 'gota' | 'marimba'
+  volume: number
+  autoStartNoise: boolean
+  corner: 'br' | 'bl' | 'tr' | 'tl'
+  customPos?: { x: number; y: number }
+}
+
+export interface FocusAudioPrefs {
+  favorites: string[]
+  lastNoiseA: string | null
+  lastNoiseB: string | null
+  volumeA: number
+  volumeB: number
+  savedPlaylists: SavedSpotifyPlaylist[]
+  activePlaylistId: string
 }
 
 export interface ProgressState {
@@ -97,4 +179,13 @@ export interface ProgressState {
   tourSeen: boolean
   dismissedTips: string[]
   scheduleConfig: ScheduleConfig
+  language: AppLang
+  points: number
+  glossaryStatus: Record<string, 'learned' | 'doubt'>
+  glossarySeen: string[]
+  customGlossary: GlossaryEntry[]
+  articlesRead: string[]
+  labProgress: Record<string, LabProgressEntry>
+  pomodoroPrefs: PomodoroPrefs
+  focusAudioPrefs: FocusAudioPrefs
 }

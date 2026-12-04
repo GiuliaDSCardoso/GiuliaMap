@@ -3,10 +3,52 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* =========================================================
+   Satoshi (Indian Type Foundry — ITF Free Font License)
+   Hospedada localmente em /public/fonts/ (offline & rápida)
+   ========================================================= */
+
+@font-face {
+  font-family: "Satoshi";
+  src: url("/fonts/Satoshi-300.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Satoshi";
+  src: url("/fonts/Satoshi-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Satoshi";
+  src: url("/fonts/Satoshi-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Satoshi";
+  src: url("/fonts/Satoshi-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Satoshi";
+  src: url("/fonts/Satoshi-900.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* =========================================================
    GiuliaMap Design System — "Jardim de Estudos"
-   Inspirado em santuário cozy (Sherwood / Quiet Place / veeps):
-   papel creme calmo, sidebar verde-pinho, CTA coral único por tela,
-   contraste WCAG AA e zero ruído visual.
    ========================================================= */
 
 :root {
@@ -26,28 +68,24 @@
 
   --text-primary: #1e241f;
   --text-secondary: #4e564f;
-  --text-muted: #6c736c;
+  --text-muted: #666e67;
 
-  /* Ação principal única por tela (coral-terracota acessível WCAG AA com texto branco) */
   --accent-primary: #c84b31;
   --accent-primary-hover: #ad3d26;
   --accent-primary-soft: #fbe9e4;
 
-  /* Progresso & concluído (verde sálvia-pinho) */
   --accent-sage: #246349;
   --accent-sage-soft: #e3f2eb;
 
-  /* Revisão & informação (azul névoa) */
   --accent-slate: #26596b;
   --accent-slate-soft: #e4f0f4;
 
-  /* Calma & modo 5 minutos (mel/ocre) */
   --accent-ochre: #8c5a0b;
   --accent-ochre-soft: #faf0da;
 
-  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Satoshi", system-ui, -apple-system, sans-serif;
+  --font-sans: "Satoshi", system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 .dark {
@@ -67,7 +105,7 @@
 
   --text-primary: #f2f0e9;
   --text-secondary: #b5bdb7;
-  --text-muted: #8f9a92;
+  --text-muted: #94a097;
 
   --accent-primary: #ee7b62;
   --accent-primary-hover: #f4917b;
@@ -88,6 +126,7 @@
     background-color: var(--bg-page);
     color: var(--text-primary);
     font-family: var(--font-sans);
+    font-size: 16px;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     scroll-behavior: smooth;
@@ -98,12 +137,22 @@
     min-height: 100dvh;
     background-color: var(--bg-page);
     color: var(--text-primary);
-    line-height: 1.6;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.65;
   }
 
-  h1, h2, h3, h4 {
+  h1 {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    font-weight: 900;
+    letter-spacing: -0.025em;
+    line-height: 1.18;
+  }
+
+  h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.015em;
     line-height: 1.25;
   }
 
@@ -115,6 +164,55 @@
     outline: 2.5px solid var(--accent-primary);
     outline-offset: 2px;
   }
+}
+
+/* Detalhes pequenos em Satoshi Light com letras espaçadas */
+.meta-light {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Termo de glossário interativo (sublinhado pontilhado suave) */
+.glossary-term {
+  color: var(--accent-slate);
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  cursor: help;
+  border-radius: 3px;
+  padding: 0 1px;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  display: inline;
+  text-align: inherit;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.glossary-term:hover,
+.glossary-term:focus-visible {
+  background-color: var(--accent-slate-soft);
+}
+
+.glossary-term-learned {
+  color: var(--accent-sage);
+  text-decoration-color: color-mix(in srgb, var(--accent-sage) 65%, transparent);
+}
+
+@keyframes gentle-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(200, 75, 49, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(200, 75, 49, 0);
+  }
+}
+
+.pomodoro-done-pulse {
+  animation: gentle-pulse 1.6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -139,7 +237,6 @@
   border-radius: 1rem;
 }
 
-/* Botão principal da tela — o maior e mais colorido */
 .btn-primary {
   background-color: var(--accent-primary);
   color: #ffffff;
@@ -170,7 +267,7 @@
   color: var(--text-primary);
   border: 1px solid var(--border-strong);
   border-radius: 0.85rem;
-  font-weight: 600;
+  font-weight: 500;
   min-height: 44px;
   padding: 0.625rem 1rem;
   display: inline-flex;
