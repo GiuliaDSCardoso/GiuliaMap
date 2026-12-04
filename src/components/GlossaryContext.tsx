@@ -398,15 +398,11 @@ export function GlossaryText({ text }: { text: string }) {
           key={`${entry.id}-${match.index}`}
           type="button"
           className={`glossary-term ${isLearned ? 'glossary-term-learned' : ''}`}
+          title={ctx.lang === 'pt' ? 'Clique para ver o significado' : 'Click to see meaning'}
           aria-describedby="glossary-balloon"
           onClick={(e) => {
             e.stopPropagation()
             openTerm(entry, e.currentTarget)
-          }}
-          onMouseEnter={(e) => {
-            if (window.matchMedia('(hover: hover)').matches) {
-              openTerm(entry, e.currentTarget)
-            }
           }}
         >
           {matchedText}
