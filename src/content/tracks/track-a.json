@@ -1,0 +1,708 @@
+{
+  "id": "A",
+  "titulo": "React + TypeScript Profissional",
+  "subtitulo": "Base de engenharia front-end que destrava 7 das 10 vagas: acessibilidade, tipagem rigorosa, estado, testes, performance, auth e arquitetura escalável.",
+  "corToken": "primary",
+  "ordemPrioridade": 1,
+  "vagasPrincipais": [1, 2, 3, 7, 8, 9, 10],
+  "modules": [
+    {
+      "id": "A1",
+      "trackId": "A",
+      "ordemNaTrilha": 1,
+      "titulo": "HTML Semântico, Acessibilidade (WCAG AA) e SEO na Prática",
+      "duracaoDias": 2,
+      "prerequisitos": [],
+      "vagas": [1, 2, 3, 7],
+      "statusConteudo": "completo",
+      "porQueCurto": "Resolver interação e foco com HTML nativo evita bugs de JS, passa em auditoria WCAG AA e melhora SEO de graça.",
+      "porQue": "Divs clicáveis quebram teclado, leitores de tela e ranqueamento no Google — e custam o dobro para consertar depois. HTML semântico (<button>, <dialog>, <main>, <nav>, <label>) entrega comportamento nativo gratuito antes de qualquer linha de JavaScript. Use ARIA apenas quando o HTML nativo não resolver; nunca adicione role='button' em uma div se um <button> resolve. As vagas 1, 2, 3 e 7 exigem WCAG e HTML nativo primeiro porque produtos reais precisam funcionar para todos os usuários e manter acessibilidade em escala.",
+      "missaoPratica": {
+        "tempoMin": 12,
+        "passo": "Abra qualquer site que você usa hoje (ou seu projeto atual), desconecte o mouse por 5 minutos e navegue só com Tab, Shift+Tab, Enter e Esc. Anote 3 lugares onde o foco desaparece ou trava e rode o Lighthouse (aba Accessibility) no Chrome DevTools.",
+        "microPasso5Min": "Aperte F12 nesta página ou em um site seu, abra a aba Lighthouse, marque só 'Accessibility' e clique em Analyze. Leia apenas o primeiro problema da lista."
+      },
+      "aprendaFazendo": {
+        "titulo": "Refatoração Acessível de um Formulário + Modal",
+        "objetivo": "Pegar uma página com formulário de cadastro, abas e modal construídos com <div> e refatorá-los usando HTML semântico, <dialog> nativo, contraste WCAG AA, landmarks e metadados básicos de SEO.",
+        "criteriosPronto": [
+          "Navegação completa usando apenas teclado (Tab, Enter, Esc) sem armadilha de foco",
+          "Contraste mínimo 4.5:1 em textos normais e 3:1 em elementos grandes/ícones",
+          "Score >= 95 em Accessibility e SEO no Lighthouse do Chrome",
+          "Zero erros críticos na extensão axe DevTools e hierarquia correta de h1 → h2 → h3"
+        ]
+      },
+      "materiais": [
+        {
+          "titulo": "MDN — Acessibilidade na Web (PT-BR)",
+          "tipo": "doc",
+          "idioma": "PT",
+          "tempoMin": 25,
+          "oQueVoceGanha": "Entende como navegadores montam a Árvore de Acessibilidade a partir de HTML semântico.",
+          "url": "https://developer.mozilla.org/pt-BR/docs/Web/Accessibility",
+          "verificadoEm": "2026-12-04"
+        },
+        {
+          "titulo": "MDN — Glossário de Semântica e SEO (PT-BR)",
+          "tipo": "doc",
+          "idioma": "PT",
+          "tempoMin": 15,
+          "oQueVoceGanha": "Conecta tags semânticas, meta tags e headings diretamente à indexação por buscadores.",
+          "url": "https://developer.mozilla.org/pt-BR/docs/Glossary/SEO",
+          "verificadoEm": "2026-12-04"
+        },
+        {
+          "titulo": "web.dev — Learn Accessibility (Google)",
+          "tipo": "guia",
+          "idioma": "EN",
+          "tempoMin": 40,
+          "oQueVoceGanha": "Exemplos práticos de foco, ARIA, formulários e contraste em inglês técnico claro.",
+          "url": "https://web.dev/learn/accessibility",
+          "verificadoEm": "2026-12-04"
+        },
+        {
+          "titulo": "W3C — WCAG 2.2 Quick Reference",
+          "tipo": "doc",
+          "idioma": "EN",
+          "tempoMin": 20,
+          "oQueVoceGanha": "Mapa oficial filtrável por nível AA para consultar critérios exatos no trabalho.",
+          "url": "https://www.w3.org/WAI/WCAG22/quickref/",
+          "verificadoEm": "2026-12-04"
+        },
+        {
+          "titulo": "Vídeo prático: Acessibilidade na Web e HTML Semântico (YouTube)",
+          "tipo": "video",
+          "idioma": "PT",
+          "tempoMin": 20,
+          "oQueVoceGanha": "Demonstração visual de leitor de tela navegando em página semântica vs. cheia de divs.",
+          "verificarLink": true,
+          "termoBusca": "HTML semantico acessibilidade WCAG leitor de tela na pratica youtube"
+        }
+      ],
+      "mapaMental": {
+        "mermaid": "flowchart LR\n  A[\"HTML Semântico & WCAG AA\"] --> B[\"Estrutura & SEO\"]\n  A --> C[\"Teclado & Foco\"]\n  A --> D[\"Contraste & Visual\"]\n  A --> E[\"ARIA só quando necessário\"]\n  B --> B1[\"Landmarks: header, nav, main, footer\"]\n  B --> B2[\"Headings h1..h3 + meta tags\"]\n  C --> C1[\"button/a/dialog nativos\"]\n  C --> C2[\":focus-visible e ordem lógica\"]\n  D --> D1[\"Texto >= 4.5:1\"]\n  D --> D2[\"Alvo de toque >= 44px\"]\n  E --> E1[\"Primeira regra: prefira HTML nativo\"]\n  E --> E2[\"aria-live para alertas dinâmicos\"]",
+        "resumoAcessivel": [
+          "Estrutura e SEO: landmarks (header, nav, main, footer), hierarquia de headings (h1 a h3) e meta tags.",
+          "Teclado e foco: usar button, a e dialog nativos, :focus-visible sempre visível e fluxo lógico de Tab.",
+          "Contraste e visual: razão mínima 4.5:1 para texto normal e alvos clicáveis de pelo menos 44px.",
+          "ARIA com parcimônia: primeira regra do ARIA é preferir HTML nativo; usar aria-live para feedback dinâmico."
+        ]
+      },
+      "testeRapido": {
+        "perguntas": [
+          {
+            "pergunta": "Por que usar <button> em vez de <div onClick> mesmo estilizando a div com cursor: pointer?",
+            "dicaResposta": "<button> já vem com foco por Tab, disparo via Enter e Espaço, papel semântico anunciado por leitor de tela e suporte nativo a disabled."
+          },
+          {
+            "pergunta": "Quando você NÃO deve usar um atributo ARIA?",
+            "dicaResposta": "Sempre que já existir um elemento HTML nativo com aquele comportamento (ex.: não colocar role='navigation' em uma div se <nav> existe)."
+          },
+          {
+            "pergunta": "Por que pular de <h1> direto para <h4> prejudica tanto acessibilidade quanto SEO?",
+            "dicaResposta": "Leitores de tela usam níveis de heading como índice da página, e buscadores usam a hierarquia para entender os tópicos principais."
+          }
+        ],
+        "desafioPratico": "Crie um componente de Accordion usando apenas <details> e <summary> estilizados em CSS, sem 1 linha de JavaScript, e teste só no teclado."
+      },
+      "entregavelPortfolio": "Repositório no GitHub com o 'Antes vs. Depois' da refatoração acessível, contendo prints do Lighthouse (Accessibility + SEO) e um README curto explicando 3 decisões de semântica e foco."
+    },
+    {
+      "id": "A2",
+      "trackId": "A",
+      "ordemNaTrilha": 2,
+      "titulo": "TypeScript Profissional para React (Tipos, Generics, Narrowing e Zod)",
+      "duracaoDias": 3,
+      "prerequisitos": ["A1"],
+      "vagas": [3, 7, 8, 9, 10],
+      "statusConteudo": "completo",
+      "porQueCurto": "Tipagem bem feita transforma bugs de produção em alertas no editor e documenta contratos entre front e back.",
+      "porQue": "Em apps reais com vários devs, quebrar o formato de uma prop ou resposta de API em produção custa caro. TypeScript resolve isso validando contratos em tempo de compilação — e combinando com Zod, você também valida dados externos em runtime (onde o TS sozinho não alcança!). Evite tipagem exagerada com generics crípticos quando uma união discriminada simples resolve. Metade das vagas do PDF (3, 7, 8, 9, 10) lista TypeScript como lacuna prioritária nº 1.",
+      "missaoPratica": {
+        "tempoMin": 15,
+        "passo": "Em um projeto Vite + React + TS, crie uma função `formatStatus(status: 'idle' | 'loading' | 'error' | 'done')` usando switch exaustivo com `never` no default. Depois adicione um novo estado `'cancelled'` no tipo e veja o compilador apontar exatamente onde você esqueceu de tratar.",
+        "microPasso5Min": "Abra o TypeScript Playground (typescriptlang.org/play), escreva `type Estado = { ok: true; dados: string } | { ok: false; erro: string }` e teste um `if (e.ok)` para ver o autocomplete mudar automaticamente."
+      },
+      "aprendaFazendo": {
+        "titulo": "Cliente de API Tipado com Narrowing e Validação Zod",
+        "objetivo": "Construir uma tela React que consome uma API pública (ex.: GitHub ou ViaCEP), valida o JSON com Zod em runtime, modela estados com Discriminated Unions e renderiza uma Tabela genérica `<DataTable<T>>`.",
+        "criteriosPronto": [
+          "tsconfig.json com `strict: true` e zero uso de `any`",
+          "União discriminada para estado da requisição (loading | error | success)",
+          "Validação de payload externo com Zod (falha limpa se o JSON vier fora do contrato)",
+          "Pelo menos 1 componente genérico reutilizável tipado (ex.: `<Select<T>>` ou `<DataTable<T>>`)"
+        ]
+      },
+      "materiais": [
+        {
+          "titulo": "TypeScript Handbook Oficial — Intro, Narrowing & Generics",
+          "tipo": "doc",
+          "idioma": "EN",
+          "tempoMin": 45,
+          "oQueVoceGanha": "Domina os 20% do TypeScript que resolvem 80% do dia a dia profissional (narrowing, unions, utility types).",
+          "url": "https://www.typescriptlang.org/docs/handbook/intro.html",
+          "verificadoEm": "2026-12-04"
+        },
+        {
+          "titulo": "Zod — Validação de Schemas com Inferência TypeScript",
+          "tipo": "doc",
+          "idioma": "EN",
+          "tempoMin": 20,
+          "oQueVoceGanha": "Aprende a derivar tipos TS automaticamente de schemas de validação de API e formulários.",
+          "url": "https://zod.dev/",
+          "verificadoEm": "2026-12-04"
+        },
+        {
+          "titulo": "Vídeo: TypeScript na Prática com React e Generics (YouTube)",
+          "tipo": "video",
+          "idioma": "PT",
+          "tempoMin": 30,
+          "oQueVoceGanha": "Exemplos reais de tipagem de props, eventos, refs e hooks customizados em português.",
+          "verificarLink": true,
+          "termoBusca": "TypeScript com React generics discriminated unions na pratica youtube"
+        }
+      ],
+      "mapaMental": {
+        "mermaid": "flowchart LR\n  TS[\"TypeScript no React\"] --> U[\"Unions & Narrowing\"]\n  TS --> G[\"Generics & Utility Types\"]\n  TS --> R[\"Runtime com Zod\"]\n  TS --> P[\"Props & Eventos React\"]\n  U --> U1[\"Estados impossiveis ficam irrepresentaveis\"]\n  G --> G1[\"Pick, Omit, Partial, Record\"]\n  G --> G2[\"Componentes genericos DataTable<T>\"]\n  R --> R1[\"TS some no build; Zod protege APIs\"]\n  P --> P1[\"ComponentPropsWithoutRef<'button'>\"]",
+        "resumoAcessivel": [
+          "Unions e Narrowing: tornar estados impossíveis irrepresentáveis (ex.: nunca ter loading=true e data ao mesmo tempo).",
+          "Generics e Utility Types: dominar Pick, Omit, Partial, Record e componentes genéricos reutilizáveis.",
+          "Runtime com Zod: lembrar que TypeScript desaparece no build e usar Zod na fronteira de APIs e formulários.",
+          "Props React: estender elementos nativos com ComponentPropsWithoutRef para não perder atributos HTML."
+        ]
+      },
+      "testeRapido": {
+        "perguntas": [
+          {
+            "pergunta": "Por que TypeScript sozinho NÃO garante segurança ao ler o JSON de uma API externa?",
+            "dicaResposta": "Tipos TypeScript são removidos na compilação para JavaScript; em runtime o servidor pode mandar null ou outro formato, exigindo validação como Zod."
+          },
+          {
+            "pergunta": "Por que uma união discriminada (`status: 'loading' | 'error' | 'success'`) é melhor que três booleanos separados (`isLoading`, `isError`, `isSuccess`)?",
+            "dicaResposta": "Três booleanos permitem combinações impossíveis (ex.: loading e error verdadeiros ao mesmo tempo); a união discriminada força o estado a ser sempre válido."
+          },
+          {
+            "pergunta": "Quando escolher `unknown` em vez de `any`?",
+            "dicaResposta": "Sempre que o tipo não é conhecido antecipadamente: `unknown` obriga a fazer narrowing antes de usar o valor, enquanto `any` desliga o verificador de tipos."
+          }
+        ],
+        "desafioPratico": "Refatore uma prop `onChange: any` e um estado `{ loading: boolean; error?: string; data?: User }` para tipos estritos com união discriminada e `ChangeEvent<HTMLInputElement>`."
+      },
+      "entregavelPortfolio": "Projeto no GitHub com o cliente tipado + tabela genérica `<DataTable<T>>`, zero `any` no codebase e uma nota no README explicando como a união discriminada eliminou bugs de tela."
+    },
+    {
+      "id": "A3",
+      "trackId": "A",
+      "ordemNaTrilha": 3,
+      "titulo": "React Moderno, Composição e Interfaces Complexas",
+      "duracaoDias": 2,
+      "prerequisitos": ["A2"],
+      "vagas": [3, 7, 8, 9, 10],
+      "statusConteudo": "completo",
+      "porQueCurto": "Composição certa evita 'componentes Frankenstein' cheios de props booleanas e efeitos desnecessários.",
+      "porQue": "Quando uma interface cresce (filtros combinados, tabelas editáveis, modais aninhados), empilhar 20 props booleanas e `useEffect` em cascata cria código impossível de manter. Padrões de composição (Compound Components, slots com `children`, estado derivado sem `useEffect` e primitivos acessíveis como Radix UI) mantêm o código simples e previsível. Não abstraia cedo demais para um componente usado em um único lugar. Vagas 3, 7, 8, 9 e 10 pedem construção de interfaces complexas e componentes reutilizáveis.",
+      "missaoPratica": {
+        "tempoMin": 15,
+        "passo": "Procure no seu código (ou escreva um exemplo rápido) um `useEffect` que só atualiza outro `useState` quando uma prop ou filtro muda (ex.: `filteredItems`). Delete o `useEffect` e o segundo estado e calcule o valor direto durante o render.",
+        "microPasso5Min": "Abra a página 'Você pode não precisar de um Effect' no pt-br.react.dev e leia apenas o primeiro exemplo de estado derivado."
+      },
+      "aprendaFazendo": {
+        "titulo": "Painel de Busca + Filtros Compostos + Drawer de Detalhes",
+        "objetivo": "Construir uma interface rica de catálogo com busca instantânea, múltiplos filtros sincronizados na URL (`URLSearchParams`), componente composto `<Card>` (`Card.Header`, `Card.Body`, `Card.Footer`) e drawer acessível.",
+        "criteriosPronto": [
+          "Zero `useEffect` usado para sincronizar estado derivado",
+          "Pelo menos 1 componente usando padrão de Composição (children / slots) em vez de 10+ props booleanas",
+          "Filtros persistidos na URL para que recarregar a página ou compartilhar o link mantenha a mesma tela",
+          "Custom hook isolando a lógica de filtro e paginação da camada visual"
+        ]
+      },
+      "materiais": [
+        {
+          "titulo": "React Docs Oficial (PT-BR) — Aprenda React",
+          "tipo": "doc",
+          "idioma": "PT",
+          "tempoMin": 35,
+          "oQueVoceGanha": "Modelo mental oficial de renderização, estado derivado e por que evitar useEffect desnecessário.",
+          "url": "https://pt-br.react.dev/learn",
+          "verificadoEm": "2026-12-04"
+        },
+        {
+          "titulo": "Radix UI Primitives — Introdução a Componentes Compostos Acessíveis",
+          "tipo": "doc",
+          "idioma": "EN",
+          "tempoMin": 20,
+          "oQueVoceGanha": "Mostra na prática como bibliotecas modernas estruturam Compound Components acessíveis.",
+          "url": "https://www.radix-ui.com/primitives/docs/overview/introduction",
+          "verificadoEm": "2026-12-04"
+        },
+        {
+          "titulo": "Vídeo: Padrões de Composição no React (Compound Components)",
+          "tipo": "video",
+          "idioma": "PT",
+          "tempoMin": 25,
+          "oQueVoceGanha": "Comparação lado a lado entre componente engessado por props vs. composição limpa.",
+          "verificarLink": true,
+          "termoBusca": "React composition pattern compound components Rocketseat youtube"
+        }
+      ],
+      "mapaMental": {
+        "mermaid": "flowchart LR\n  R[\"React Moderno\"] --> C[\"Composição\"]\n  R --> E[\"Menos useEffect\"]\n  R --> H[\"Custom Hooks\"]\n  R --> U[\"Estado na URL\"]\n  C --> C1[\"children e slots\"]\n  C --> C2[\"Compound Components\"]\n  E --> E1[\"Calcule durante o render\"]\n  E --> E2[\"Eventos > Effects\"]\n  H --> H1[\"Separa regra de negócio da UI\"]\n  U --> U1[\"Links compartilháveis e botão Voltar\"]",
+        "resumoAcessivel": [
+          "Composição: preferir children, slots e Compound Components a listas gigantes de props booleanas.",
+          "Menos useEffect: calcular dados derivados no render e disparar ações em handlers de eventos.",
+          "Custom Hooks: extrair lógica reutilizável mantendo os componentes visuais finos.",
+          "Estado na URL: manter busca e filtros na query string para suportar reload e compartilhamento."
+        ]
+      },
+      "testeRapido": {
+        "perguntas": [
+          {
+            "pergunta": "Por que guardar um filtro de busca na URL costuma ser melhor do que apenas em `useState`?",
+            "dicaResposta": "Porque o usuário pode recarregar a página, usar o botão Voltar do navegador e compartilhar o link exatamente no mesmo filtro."
+          },
+          {
+            "pergunta": "Quando faz sentido usar `useEffect` de verdade?",
+            "dicaResposta": "Apenas para sincronizar o React com um sistema externo (assinaturas de eventos do browser, timers, WebSockets, bibliotecas imperativas de mapa/gráfico)."
+          },
+          {
+            "pergunta": "Como a composição resolve o problema de um `<Modal>` com 15 props opcionais?",
+            "dicaResposta": "Em vez de passar strings e flags para cada pedaço, você expõe subcomponentes (`Modal.Header`, `Modal.Body`, `Modal.Actions`) e deixa o chamador compor o layout."
+          }
+        ],
+        "desafioPratico": "Pegue um componente `<Alert title subtitle icon showClose primaryAction secondaryAction />` e reescreva-o usando composição com subcomponentes e `children`."
+      },
+      "entregavelPortfolio": "Demo no ar + repo do catálogo com filtros na URL e componente composto documentado com exemplo de uso antes/depois."
+    },
+    {
+      "id": "A4",
+      "trackId": "A",
+      "ordemNaTrilha": 4,
+      "titulo": "Gerenciamento de Estado: Context, Zustand, TanStack Query e Redux",
+      "duracaoDias": 3,
+      "prerequisitos": ["A3"],
+      "vagas": [3, 7, 8, 9],
+      "statusConteudo": "completo",
+      "porQueCurto": "Separar estado de servidor (cache de API) de estado de cliente elimina 70% da complexidade de apps React.",
+      "porQue": "O erro mais comum em React é jogar dados vindos da API dentro do mesmo estado global de UI (Redux ou Context) e reescrever cache, retry e loading na mão. Hoje dividimos em: estado local (`useState`), estado de servidor (`TanStack Query`), estado global de UI leve (`Zustand` ou `Context` para tema/auth) e `Redux Toolkit` quando times grandes precisam de arquitetura rígida e DevTools com histórico de ações. A vaga 7 (Vivo) cobra explicitamente Redux, Zustand e Context API.",
+      "missaoPratica": {
+        "tempoMin": 15,
+        "passo": "Instale `@tanstack/react-query` em um sandbox e substitua um `useEffect + fetch + useState(loading/error/data)` por um único `useQuery`. Alterne de aba e volte para ver o refetch automático e o cache instantâneo.",
+        "microPasso5Min": "Anote em um papel 5 dados do seu app atual e classifique cada um em apenas uma coluna: Local (1 componente), URL (filtros), Servidor (vem da API) ou Global UI (tema/sidebar)."
+      },
+      "aprendaFazendo": {
+        "titulo": "App de Tarefas/Favoritos com TanStack Query + Zustand + Mini Comparativo Redux",
+        "objetivo": "Implementar listagem e criação com atualização otimista (optimistic UI) no TanStack Query, preferências de interface em uma store Zustand com seletores atômicos e uma branch/pasta espelho demonstrando um slice simples em Redux Toolkit.",
+        "criteriosPronto": [
+          "Dados de API gerenciados exclusivamente por TanStack Query (cache, invalidation e tratamento de erro)",
+          "Store Zustand usando seletores (`useStore(s => s.tema)`) para evitar re-renders desnecessários",
+          "Exemplo funcional de 1 slice em Redux Toolkit para comparar a ergonomia e saber ler código legado/corporativo",
+          "Tabela comparativa no README explicando quando escolher Context, Zustand, TanStack Query ou Redux Toolkit"
+        ]
+      },
+      "materiais": [
+        {
+          "titulo": "React Docs (PT-BR) — Gerenciando Estado",
+          "tipo": "doc",
+          "idioma": "PT",
+          "tempoMin": 30,
+          "oQueVoceGanha": "Critérios claros para decidir onde cada estado deve viver antes de instalar qualquer biblioteca.",
+          "url": "https://pt-br.react.dev/learn/managing-state",
+          "verificadoEm": "2026-12-04"
+        },
+        {
+          "titulo": "TanStack Query — Visão Geral (React)",
+          "tipo": "doc",
+          "idioma": "EN",
+          "tempoMin": 25,
+          "oQueVoceGanha": "Entende por que cache de servidor não é estado global comum (staleTime, invalidação, optimistic updates).",
+          "url": "https://tanstack.com/query/latest/docs/framework/react/overview",
+          "verificadoEm": "2026-12-04"
+        },
+        {
+          "titulo": "Zustand — Documentação Oficial",
+          "tipo": "doc",
+          "idioma": "EN",
+          "tempoMin": 20,
+          "oQueVoceGanha": "Store global mínima sem Provider hell e controle fino de re-render por seletores.",
+          "url": "https://zustand.docs.pmnd.rs/",
+          "verificadoEm": "2026-12-04"
+        },
+        {
+          "titulo": "Redux Toolkit — Getting Started",
+          "tipo": "doc",
+          "idioma": "EN",
+          "tempoMin": 25,
+          "oQueVoceGanha": "Aprende o padrão moderno (createSlice/configureStore) usado em grandes empresas como bancos e telecom.",
+          "url": "https://redux-toolkit.js.org/introduction/getting-started",
+          "verificadoEm": "2026-12-04"
+        }
+      ],
+      "mapaMental": {
+        "mermaid": "flowchart LR\n  S[\"Estado no React\"] --> L[\"Local (useState/useReducer)\"]\n  S --> U[\"URL (filtros/página)\"]\n  S --> SV[\"Servidor (TanStack Query)\"]\n  S --> G[\"Global de UI\"]\n  G --> G1[\"Context: muda pouco (tema/auth)\"]\n  G --> G2[\"Zustand: leve com seletores\"]\n  G --> G3[\"Redux Toolkit: grandes times/auditoria\"]",
+        "resumoAcessivel": [
+          "Estado local: useState ou useReducer quando pertence a um componente ou subárvore pequena.",
+          "Estado de URL: filtros, busca, abas compartilháveis.",
+          "Estado de servidor: TanStack Query para cache, deduplicação, retry e sincronização com API.",
+          "Estado global de UI: Context para valores que mudam pouco; Zustand para cliente leve com seletores; Redux Toolkit para times grandes que exigem fluxo padronizado."
+        ]
+      },
+      "testeRapido": {
+        "perguntas": [
+          {
+            "pergunta": "Por que usar React Context para um estado que muda a cada tecla digitada costuma causar lentidão?",
+            "dicaResposta": "Todo componente consumidor daquele Context re-renderiza sempre que o valor do Provider muda, mesmo que use apenas um campo diferente do objeto."
+          },
+          {
+            "pergunta": "Qual problema o TanStack Query resolve que o Zustand ou Redux não resolvem sozinhos?",
+            "dicaResposta": "Cache com tempo de validade (staleTime), deduplicação de requisições simultâneas, retry automático, refetch ao focar a janela e rollback em atualizações otimistas."
+          },
+          {
+            "pergunta": "Quando escolher Redux Toolkit em vez de Zustand?",
+            "dicaResposta": "Quando há muitos times no mesmo repositório precisando de convenções rígidas, middlewares centralizados, rastreabilidade de ações (time-travel) ou base legada já em Redux."
+          }
+        ],
+        "desafioPratico": "Abra o React DevTools Profiler e prove visualmente que, ao atualizar `count` no Zustand usando seletor `s => s.theme`, o componente de tema NÃO re-renderiza."
+      },
+      "entregavelPortfolio": "Repositório com a implementação em TanStack Query + Zustand + um ADR (registro de decisão) de 1 página justificando a árvore de decisão de estado."
+    },
+    {
+      "id": "A5",
+      "trackId": "A",
+      "ordemNaTrilha": 5,
+      "titulo": "Testes Automatizados de Front-end (Vitest, Testing Library e Playwright)",
+      "duracaoDias": 2,
+      "prerequisitos": ["A3"],
+      "vagas": [3, 7, 8, 9],
+      "statusConteudo": "completo",
+      "porQueCurto": "Testar comportamento como o usuário usa dá confiança para refatorar e fazer deploy várias vezes ao dia sem medo.",
+      "porQue": "Testes frágeis que verificam detalhes internos (nomes de classes CSS ou estado interno) quebram a cada refatoração e fazem o time abandoná-los. React Testing Library muda o jogo: você testa pelo papel acessível (`getByRole`, `getByLabelText`) — o que ainda valida acessibilidade junto! Combine Vitest para lógica/componentes e Playwright para 2 ou 3 fluxos críticos ponta a ponta. Evite buscar 100% de cobertura artificial em getters triviais. Vagas 3, 7, 8 e 9 exigem testes automatizados.",
+      "missaoPratica": {
+        "tempoMin": 15,
+        "passo": "Escreva 1 único teste no Vitest + React Testing Library para um formulário de login: preencha e-mail inválido, clique no botão usando `getByRole('button', { name: /entrar/i })` e confirme que a mensagem de erro aparece na tela.",
+        "microPasso5Min": "Rode `npx vitest` com um teste unitário puro de 5 linhas para uma função `formatCurrency(1250)` e veja o feedback verde no terminal em menos de 1 segundo."
+      },
+      "aprendaFazendo": {
+        "titulo": "Suíte de Testes do Fluxo Crítico (Unit + Component + 1 E2E)",
+        "objetivo": "Adicionar cobertura útil ao projeto do módulo A3/A4: testes unitários das regras de negócio, testes de componente simulando interação real do usuário e 1 teste E2E no Playwright.",
+        "criteriosPronto": [
+          "Pelo menos 4 testes unitários cobrindo casos de borda (listas vazias, datas inválidas, erros)",
+          "Pelo menos 3 testes de componente usando queries acessíveis (`getByRole`, `getByLabelText`) e `userEvent`",
+          "1 teste E2E no Playwright percorrendo a jornada principal no navegador real",
+          "Script `npm test` rodando rápido e sem depender de API externa instável (mock controlado)"
+        ]
+      },
+      "materiais": [
+        {
+          "titulo": "Vitest — Guia Oficial",
+          "tipo": "doc",
+          "idioma": "EN",
+          "tempoMin": 20,
+          "oQueVoceGanha": "Configuração instantânea compatível com Jest e nativa do ecossistema Vite.",
+          "url": "https://vitest.dev/guide/",
+          "verificadoEm": "2026-12-04"
+        },
+        {
+          "titulo": "React Testing Library — Introdução e Princípios",
+          "tipo": "doc",
+          "idioma": "EN",
+          "tempoMin": 25,
+          "oQueVoceGanha": "Aprende a testar comportamento visível ao usuário em vez de implementação interna.",
+          "url": "https://testing-library.com/docs/react-testing-library/intro/",
+          "verificadoEm": "2026-12-04"
+        },
+        {
+          "titulo": "Playwright — Primeiros Passos (E2E)",
+          "tipo": "doc",
+          "idioma": "EN",
+          "tempoMin": 25,
+          "oQueVoceGanha": "Automação confiável em navegadores reais com auto-wait e trace viewer.",
+          "url": "https://playwright.dev/docs/intro",
+          "verificadoEm": "2026-12-04"
+        },
+        {
+          "titulo": "Vídeo: Testes no React com Vitest e Testing Library (YouTube)",
+          "tipo": "video",
+          "idioma": "PT",
+          "tempoMin": 30,
+          "oQueVoceGanha": "Passo a passo prático montando o primeiro teste de componente em português.",
+          "verificarLink": true,
+          "termoBusca": "Vitest React Testing Library tutorial portugues na pratica youtube"
+        }
+      ],
+      "mapaMental": {
+        "mermaid": "flowchart LR\n  T[\"Testes Front-end\"] --> U[\"Unitário (Vitest)\"]\n  T --> C[\"Componente (RTL)\"]\n  T --> E[\"E2E (Playwright)\"]\n  U --> U1[\"Funções puras e bordas\"]\n  C --> C1[\"getByRole + userEvent\"]\n  C --> C2[\"Testa comportamento, não estado interno\"]\n  E --> E1[\"2-3 fluxos que dão dinheiro/valor\"]\n  E --> E2[\"Mobile + Desktop real\"]",
+        "resumoAcessivel": [
+          "Unitários (Vitest): rápidos, focados em regras puras, cálculos e casos de borda.",
+          "Componentes (React Testing Library): buscar elementos por papel acessível (getByRole) e simular ações reais com userEvent.",
+          "E2E (Playwright): poucos testes, cobrindo os fluxos críticos no navegador real (mobile e desktop)."
+        ]
+      },
+      "testeRapido": {
+        "perguntas": [
+          {
+            "pergunta": "Por que `getByRole('button', { name: 'Salvar' })` é preferível a `getByTestId('save-btn')`?",
+            "dicaResposta": "Porque valida simultaneamente que o elemento é acessível como botão e tem nome acessível para usuários reais; `data-testid` passa mesmo se for uma `<div>` inacessível."
+          },
+          {
+            "pergunta": "Por que não escrever 100% dos testes em E2E (Playwright)?",
+            "dicaResposta": "Testes E2E são mais lentos e mais sensíveis a rede/ambiente; manter a maioria em unitários e integração garante feedback em segundos."
+          },
+          {
+            "pergunta": "Qual a diferença entre `fireEvent.click` e `userEvent.click`?",
+            "dicaResposta": "`userEvent` simula a sequência real do navegador (hover, foco, pointerdown, click), pegando bugs que `fireEvent` ignora."
+          }
+        ],
+        "desafioPratico": "Quebre propositalmente o fluxo de validação de um formulário, veja o teste falhar com uma mensagem clara e corrija novamente."
+      },
+      "entregavelPortfolio": "PR no seu projeto adicionando Vitest + RTL + Playwright com captura do relatório verde e explicação da sua estratégia de testes."
+    },
+    {
+      "id": "A6",
+      "trackId": "A",
+      "ordemNaTrilha": 6,
+      "titulo": "Performance Web, Otimização de Bundle (Vite) e Error Tracking (Sentry)",
+      "duracaoDias": 2,
+      "prerequisitos": ["A4"],
+      "vagas": [1, 7, 8],
+      "statusConteudo": "completo",
+      "porQueCurto": "Usuários sentem 200 ms de travada; medir bundle, Core Web Vitals e erros reais separa devs seniores de palpites.",
+      "porQue": "Otimizar no chute (colocando `useMemo` em tudo) polui o código e quase nunca resolve o gargalo real. Performance séria começa medindo: Core Web Vitals (LCP, INP, CLS), tamanho do bundle JS, code splitting com `React.lazy`, otimização de imagens/fontes e rastreamento de erros em produção com Sentry + Error Boundaries. Não otimize prematuramente sem perfilar antes. As vagas 1 e 7 cobram limpeza real de bundle, zero jank e antes/depois documentado.",
+      "missaoPratica": {
+        "tempoMin": 15,
+        "passo": "Rode `npm run build` em um projeto Vite e observe os tamanhos dos arquivos em `dist/assets/`. Depois use `React.lazy()` em uma página ou biblioteca pesada (como um gráfico ou editor) e compare o tamanho do chunk inicial antes e depois.",
+        "microPasso5Min": "Abra a aba Network no DevTools, ative o throttle 'Slow 4G' + 'Disable cache' e recarregue um site seu. Veja qual único arquivo mais atrasa a tela aparecer."
+      },
+      "aprendaFazendo": {
+        "titulo": "Auditoria de Performance Antes/Depois + Sentry + Error Boundary",
+        "objetivo": "Pegar uma aplicação React, diagnosticar peso de bundle e Core Web Vitals, aplicar code splitting + lazy loading + otimização de assets, adicionar um Error Boundary amigável e integrar captura de erros (Sentry).",
+        "criteriosPronto": [
+          "Relatório comparativo 'Antes vs. Depois' com tamanho do bundle (gzip) e métricas LCP/CLS/INP",
+          "Bibliotecas pesadas carregadas sob demanda (lazy chunk separado no build)",
+          "Error Boundary capturando falhas de render sem deixar tela branca",
+          "Integração configurada de rastreamento de erros com source maps explicada no README"
+        ]
+      },
+      "materiais": [
+        {
+          "titulo": "web.dev — Core Web Vitals (LCP, INP, CLS)",
+          "tipo": "artigo",
+          "idioma": "EN",
+          "tempoMin": 25,
+          "oQueVoceGanha": "Entende exatamente o que cada métrica do Google mede e o que mais impacta a percepção humana de velocidade.",
+          "url": "https://web.dev/articles/vitals",
+          "verificadoEm": "2026-12-04"
+        },
+        {
+          "titulo": "Vite — Building for Production & Code Splitting",
+          "tipo": "doc",
+          "idioma": "EN",
+          "tempoMin": 20,
+          "oQueVoceGanha": "Como dividir chunks, analisar bundle e controlar pré-carregamento no Vite.",
+          "url": "https://vite.dev/guide/build.html",
+          "verificadoEm": "2026-12-04"
+        },
+        {
+          "titulo": "Sentry Docs — React Error Tracking & Performance",
+          "tipo": "doc",
+          "idioma": "EN",
+          "tempoMin": 20,
+          "oQueVoceGanha": "Configuração real de monitoramento de exceções no front-end com contexto de usuário.",
+          "url": "https://docs.sentry.io/platforms/javascript/guides/react/",
+          "verificadoEm": "2026-12-04"
+        }
+      ],
+      "mapaMental": {
+        "mermaid": "flowchart LR\n  P[\"Performance & Observabilidade\"] --> M[\"Medir Primeiro\"]\n  P --> B[\"Bundle & Rede\"]\n  P --> R[\"Renderização\"]\n  P --> E[\"Erros em Produção\"]\n  M --> M1[\"LCP, INP, CLS + Profiler\"]\n  B --> B1[\"React.lazy e manualChunks\"]\n  B --> B2[\"Imagens WebP/AVIF e fontes\"]\n  R --> R1[\"Virtualização de listas longas\"]\n  R --> R2[\"Memo só após medir gargalo\"]\n  E --> E1[\"Error Boundary + Sentry\"]",
+        "resumoAcessivel": [
+          "Medir primeiro: Core Web Vitals (LCP, INP, CLS), Lighthouse e React Profiler antes de otimizar.",
+          "Bundle e rede: code splitting com React.lazy, imagens modernas e carregamento eficiente de fontes.",
+          "Renderização: virtualizar listas extensas e usar memoização apenas onde o profiler provar ganho.",
+          "Erros em produção: Error Boundaries evitam tela branca e Sentry alerta com stack trace real."
+        ]
+      },
+      "testeRapido": {
+        "perguntas": [
+          {
+            "pergunta": "Por que colocar `useMemo` e `useCallback` em todas as funções pode piorar a legibilidade e até a performance?",
+            "dicaResposta": "Memoizar tem custo de memória e comparação de dependências; só compensa em cálculos caros medidos ou para manter referência estável de filhos memoizados."
+          },
+          {
+            "pergunta": "O que é CLS (Cumulative Layout Shift) e qual a causa mais comum?",
+            "dicaResposta": "É o salto visual de elementos enquanto a página carrega; geralmente causado por imagens sem width/height ou banners injetados acima do conteúdo."
+          },
+          {
+            "pergunta": "Por que um `try/catch` comum não pega erros durante a renderização de um componente filho no React?",
+            "dicaResposta": "Porque o React agenda e executa o render de forma declarativa fora da pilha síncrona do seu handler; para isso existem os Error Boundaries."
+          }
+        ],
+        "desafioPratico": "Simule um erro proposital em um botão de teste, confirme que o Error Boundary mostra um fallback útil com botão 'Tentar novamente' e registre o evento no console/Sentry."
+      },
+      "entregavelPortfolio": "Estudo de caso curto 'Como reduzi o bundle inicial em X% e zerei tela branca' com tabela de métricas antes/depois (ótimo diferencial direto para a Vaga 1)."
+    },
+    {
+      "id": "A7",
+      "trackId": "A",
+      "ordemNaTrilha": 7,
+      "titulo": "Autenticação Segura no Front-end (OAuth 2.0, OIDC, JWT e Sessões)",
+      "duracaoDias": 2,
+      "prerequisitos": ["A4"],
+      "vagas": [3, 7, 9],
+      "statusConteudo": "completo",
+      "porQueCurto": "Entender OAuth/OIDC e onde guardar tokens evita falhas graves de segurança (XSS/CSRF) em produtos reais.",
+      "porQue": "Autenticação parece simples até você precisar lidar com login social, refresh token, expiração de sessão em múltiplas abas e segurança contra XSS/CSRF. Entender a diferença entre autenticação (OIDC — quem você é) e autorização (OAuth 2.0 — o que pode acessar), além de cookies `HttpOnly` vs `localStorage`, evita brechas sérias. Nunca implemente criptografia de senha ou servidor OAuth próprio do zero se um provedor padrão (Supabase Auth, Auth0, Cognito) resolve. Exigido especialmente pela vaga 7 (Vivo) e usado nas vagas 3 e 9.",
+      "missaoPratica": {
+        "tempoMin": 15,
+        "passo": "Abra o DevTools em um app logado (ex.: GitHub ou app próprio), vá em Application → Cookies e identifique quais cookies têm as flags `HttpOnly`, `Secure` e `SameSite`. Tente ler `document.cookie` no Console e observe o que aparece e o que fica protegido.",
+        "microPasso5Min": "Desenhe em 4 caixas no papel o fluxo: Usuário clica 'Entrar com Google' → Provedor autentica → App recebe código (PKCE) → Sessão autenticada."
+      },
+      "aprendaFazendo": {
+        "titulo": "Fluxo Completo de Rotas Protegidas + Refresh de Sessão",
+        "objetivo": "Implementar login (OAuth/Magic Link via provedor gratuito ou mock OIDC local), rotas protegidas, redirecionamento pós-login mantendo a rota de origem e tratamento silencioso de sessão expirada (401).",
+        "criteriosPronto": [
+          "Rota protegida que redireciona para /login e volta para a página original após autenticar",
+          "Tratamento global de resposta 401 sem loop infinito de redirecionamento",
+          "Decisão documentada sobre armazenamento de token (HttpOnly cookie vs. memória vs. localStorage) e proteção contra XSS/CSRF",
+          "Logout limpa estado em memória e cache do TanStack Query"
+        ]
+      },
+      "materiais": [
+        {
+          "titulo": "OAuth.net — OAuth 2.0 Overview",
+          "tipo": "doc",
+          "idioma": "EN",
+          "tempoMin": 20,
+          "oQueVoceGanha": "Visão limpa do fluxo Authorization Code + PKCE usado em SPAs modernas.",
+          "url": "https://oauth.net/2/",
+          "verificadoEm": "2026-12-04"
+        },
+        {
+          "titulo": "OpenID Foundation — How OpenID Connect Works",
+          "tipo": "doc",
+          "idioma": "EN",
+          "tempoMin": 20,
+          "oQueVoceGanha": "Clarifica de vez a diferença entre OAuth 2.0 (acesso) e OIDC (identidade + ID Token).",
+          "url": "https://openid.net/developers/how-connect-works/",
+          "verificadoEm": "2026-12-04"
+        },
+        {
+          "titulo": "OWASP — HttpOnly Cookies e Prevenção de XSS",
+          "tipo": "guia",
+          "idioma": "EN",
+          "tempoMin": 15,
+          "oQueVoceGanha": "Explica por que scripts maliciosos não conseguem roubar cookies marcados com HttpOnly.",
+          "url": "https://owasp.org/www-community/HttpOnly",
+          "verificadoEm": "2026-12-04"
+        }
+      ],
+      "mapaMental": {
+        "mermaid": "flowchart LR\n  AU[\"Auth no Front-end\"] --> D[\"OAuth 2.0 vs OIDC\"]\n  AU --> T[\"Armazenamento\"]\n  AU --> S[\"Ameaças\"]\n  AU --> UX[\"UX de Sessão\"]\n  D --> D1[\"OAuth = Autorização (Access Token)\"]\n  D --> D2[\"OIDC = Identidade (ID Token)\"]\n  T --> T1[\"Cookie HttpOnly + SameSite (mais seguro)\"]\n  T --> T2[\"localStorage vulnerável a XSS\"]\n  S --> S1[\"XSS (rouba JS) vs CSRF (forja requisição)\"]\n  UX --> UX1[\"PKCE + Redirect pós-login + Limpar cache no logout\"]",
+        "resumoAcessivel": [
+          "OAuth 2.0 cuida de autorização (Access Token); OpenID Connect (OIDC) adiciona a camada de identidade (ID Token).",
+          "Cookies HttpOnly + Secure + SameSite protegem tokens contra roubo via XSS; localStorage é acessível por qualquer script na página.",
+          "Entender a diferença entre XSS (injeção de script) e CSRF (requisição forjada de outro domínio).",
+          "UX de sessão: fluxo Authorization Code + PKCE, retornar à rota desejada após login e limpar caches no logout."
+        ]
+      },
+      "testeRapido": {
+        "perguntas": [
+          {
+            "pergunta": "Qual é a diferença prática entre OAuth 2.0 e OpenID Connect (OIDC)?",
+            "dicaResposta": "OAuth 2.0 autoriza um app a acessar recursos sem dizer quem é o usuário; OIDC constrói sobre o OAuth 2.0 adicionando um ID Token padronizado com a identidade do usuário."
+          },
+          {
+            "pergunta": "Por que guardar um JWT de longa duração no `localStorage` é arriscado?",
+            "dicaResposta": "Porque qualquer falha de XSS (ou dependência comprometida rodando JS na página) consegue ler o token e personificar o usuário."
+          },
+          {
+            "pergunta": "Por que limpar o cache do TanStack Query no logout é obrigatório em computadores compartilhados?",
+            "dicaResposta": "Para evitar que o próximo usuário logado na mesma aba veja brevemente dados sensíveis do usuário anterior servidos do cache."
+          }
+        ],
+        "desafioPratico": "Escreva um diagrama de sequência (em Mermaid) mostrando o fluxo Authorization Code com PKCE e explique em 3 frases por que o antigo Implicit Flow foi aposentado."
+      },
+      "entregavelPortfolio": "Template de autenticação segura em React+TS documentado com diagrama de fluxo e checklist de segurança (OWASP)."
+    },
+    {
+      "id": "A8",
+      "trackId": "A",
+      "ordemNaTrilha": 8,
+      "titulo": "Arquitetura Modular Escalável e Microfrontends",
+      "duracaoDias": 2,
+      "prerequisitos": ["A6"],
+      "vagas": [7, 8, 10],
+      "statusConteudo": "completo",
+      "porQueCurto": "Saber organizar pastas por domínio (feature-based) e quando NÃO usar microfrontends é sinal clássico de nível especialista.",
+      "porQue": "Quando um front-end passa de 100 telas e vários squads, organizar tudo em `/components`, `/hooks` e `/utils` vira um emaranhado onde mexer em um botão quebra outra área. Arquitetura modular por domínio (Feature-Sliced / modular monolith) resolve 90% dos casos com custo baixo. Microfrontends (ex.: Module Federation) só fazem sentido quando múltiplos times precisam fazer deploy independente em ritmos diferentes — em time pequeno, eles só multiplicam complexidade e tamanho de bundle. Essencial para a vaga 7 (Vivo) e diferencial nas vagas 8 e 10.",
+      "missaoPratica": {
+        "tempoMin": 15,
+        "passo": "Liste as pastas de um projeto React seu e redesenhe a estrutura agrupando por funcionalidade (`src/features/checkout/`, `src/features/auth/`, `src/shared/ui/`), definindo a regra: uma feature só importa de outra pela sua API pública (`index.ts`).",
+        "microPasso5Min": "Responda em 2 linhas no bloco de notas: 'Se 1 time de 3 pessoas adotar microfrontends hoje, quais 2 problemas novos eles vão criar sem precisar?'"
+      },
+      "aprendaFazendo": {
+        "titulo": "Monólito Modular + Protótipo de Microfrontend (Host + Remote)",
+        "objetivo": "Estruturar um projeto com fronteiras claras por feature (com regra de lint impedindo imports cruzados ilegais) e criar um mini experimento separado conectando 1 app Host a 1 Remote (Module Federation) compartilhando React.",
+        "criteriosPronto": [
+          "Separação clara entre `features/` (domínio) e `shared/` (design system e utilitários)",
+          "Cada feature expõe apenas sua interface pública em `index.ts`",
+          "Protótipo mínimo Host + Remote carregando um widget remoto em tempo de execução",
+          "Documento de trade-offs explicando quando ficar em monólito modular vs. migrar para microfrontends"
+        ]
+      },
+      "materiais": [
+        {
+          "titulo": "Martin Fowler — Micro Frontends (por Cam Jackson)",
+          "tipo": "artigo",
+          "idioma": "EN",
+          "tempoMin": 30,
+          "oQueVoceGanha": "A referência mais respeitada da indústria sobre benefícios, armadilhas e alternativas a microfrontends.",
+          "url": "https://martinfowler.com/articles/micro-frontends.html",
+          "verificadoEm": "2026-12-04"
+        },
+        {
+          "titulo": "Module Federation — Documentação Oficial",
+          "tipo": "doc",
+          "idioma": "EN",
+          "tempoMin": 25,
+          "oQueVoceGanha": "Entende como apps separados compartilham módulos e dependências em runtime.",
+          "url": "https://module-federation.io/",
+          "verificadoEm": "2026-12-04"
+        },
+        {
+          "titulo": "Vídeo: Arquitetura Front-end Escalável e Microfrontends (YouTube)",
+          "tipo": "video",
+          "idioma": "PT",
+          "tempoMin": 25,
+          "oQueVoceGanha": "Casos reais de empresas brasileiras explicando erros comuns ao adotar microfrontends.",
+          "verificarLink": true,
+          "termoBusca": "arquitetura frontend escalavel microfrontends quando usar youtube portugues"
+        }
+      ],
+      "mapaMental": {
+        "mermaid": "flowchart LR\n  AR[\"Arquitetura Front-end\"] --> M[\"Monólito Modular (Padrão)\"]\n  AR --> MF[\"Microfrontends (Escala Organizacional)\"]\n  M --> M1[\"Pastas por domínio (features/)\"]\n  M --> M2[\"API pública em index.ts\"]\n  MF --> MF1[\"Deploy independente entre squads\"]\n  MF --> MF2[\"Riscos: bundle duplicado, acoplamento de versões\"]\n  MF --> MF3[\"Regra: problema organizacional, não técnico\"]",
+        "resumoAcessivel": [
+          "Monólito modular (escolha padrão): agrupar código por domínio/feature com fronteiras explícitas em index.ts.",
+          "Microfrontends: resolvem gargalo organizacional (vários squads precisando de deploy independente).",
+          "Armadilhas de microfrontends: duplicação de dependências, inconsistência visual e complexidade operacional."
+        ]
+      },
+      "testeRapido": {
+        "perguntas": [
+          {
+            "pergunta": "Microfrontends resolvem um problema primariamente técnico ou organizacional? Explique por quê.",
+            "dicaResposta": "Organizacional: permitem que múltiplos times autônomos desenvolvam e façam deploy sem fila única. Tecnicamente, um monólito modular bem feito costuma ser mais rápido e simples."
+          },
+          {
+            "pergunta": "Como evitar que um monólito modular vire uma 'bola de lama' com o tempo?",
+            "dicaResposta": "Definindo fronteiras por feature com barrel/API pública e aplicando regras automáticas no linter/CI que bloqueiam imports internos entre features."
+          },
+          {
+            "pergunta": "Qual o maior risco de compartilhar estado global entre dois microfrontends diferentes?",
+            "dicaResposta": "Cria acoplamento oculto: os dois times voltam a depender do mesmo contrato em memória e perdem a independência de deploy."
+          }
+        ],
+        "desafioPratico": "Escreva um ADR curto ('Por que escolhemos Monólito Modular em vez de Microfrontends nesta fase') com contexto, opções avaliadas e critério para revisitar a decisão."
+      },
+      "entregavelPortfolio": "Repositório com arquitetura modular documentada + ADR de trade-offs (monólito modular vs. microfrontends) pronto para discutir em entrevistas de nível especialista."
+    }
+  ]
+}

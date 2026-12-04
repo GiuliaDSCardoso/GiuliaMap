@@ -1,0 +1,222 @@
+[
+  {
+    "id": 1,
+    "titulo": "Frontend Engineer & UI Designer (Developer Tooling)",
+    "empresa": "SearchApi",
+    "modelo": "Brasil (Remoto)",
+    "foco": "Craft de UI, Design System, Dataviz honesta, Rails+Hotwire e Performance",
+    "lacunasHard": [
+      "Rails + Hotwire (Turbo/Stimulus) e HTML nativo antes de JavaScript",
+      "Tailwind com opinião formada sobre espaçamento, escala tipográfica e cores",
+      "ViewComponent e um design system que você mantenha",
+      "Dashboard ou console de desenvolvedor com visualização de dados honesta no portfólio",
+      "Otimização de bundle JavaScript e rastreamento de erros de frontend com antes/depois"
+    ],
+    "lacunasSoft": [
+      "Escrita técnica: explicar trade-offs de design em PRs",
+      "Autonomia para decidir o que polir sem um PM definindo a lista",
+      "Defender decisões de gosto com dados e mudar de ideia quando eles discordam",
+      "Atenção obsessiva ao detalhe de craft (jank de 200 ms, alinhamentos)",
+      "Inglês fluente, escrito e falado"
+    ],
+    "modulosChave": ["A1", "A6", "B1", "B2", "B3", "B7", "C6", "D5", "E1", "E2", "F1", "G1", "G2", "G3", "H2"]
+  },
+  {
+    "id": 2,
+    "titulo": "Remote Full Stack Developer (Frontend-Focused)",
+    "empresa": "Brafton Inc.",
+    "modelo": "São Paulo, Brasil (Remoto)",
+    "foco": "HTML/CSS/SASS fiel e acessível, WordPress/Gutenberg, PHP 8 e Drupal",
+    "lacunasHard": [
+      "WordPress: temas customizados e plugins",
+      "Blocos Gutenberg (ACF ou React)",
+      "PHP 7.x/8.x para ler, depurar e estender código",
+      "Drupal (tematização, tipos de conteúdo, módulos)",
+      "HTML/CSS/SASS pixel-perfect e acessível, stack LAMP e hooks/filtros do WordPress"
+    ],
+    "lacunasSoft": [
+      "Comunicação com clientes e consultores em inglês",
+      "Colaboração remota em equipe distribuída entre países",
+      "Diagnóstico de problemas em código e plataformas desconhecidos",
+      "Adaptabilidade entre diferentes plataformas de CMS",
+      "Trabalho próximo a designers transformando mockups em implementação fiel"
+    ],
+    "modulosChave": ["A1", "B1", "B3", "D4", "D6", "E2", "F4", "G2", "G4"]
+  },
+  {
+    "id": 3,
+    "titulo": "Pessoa Desenvolvedora Fullstack Pleno (Banco de Talentos)",
+    "empresa": "Cubos Tecnologia",
+    "modelo": "Brasil (Remoto)",
+    "foco": "React+TS, APIs Node+TS, SQL, Testes, Docker, CI/CD e Acessibilidade/SEO",
+    "lacunasHard": [
+      "APIs em Node.js com TypeScript",
+      "Testes unitários e de integração",
+      "Docker",
+      "CI/CD",
+      "React avançado com TypeScript e interfaces complexas (mais acessibilidade e SEO)"
+    ],
+    "lacunasSoft": [
+      "Compartilhar conhecimento com o time de forma ativa",
+      "Contribuir com ideias no planejamento de produtos de clientes",
+      "Sugerir boas práticas em discussões técnicas",
+      "Escrever commits e ler documentação em inglês com fluidez",
+      "Demonstrar curiosidade e aprendizado rápido de novas tecnologias"
+    ],
+    "modulosChave": ["A1", "A2", "A3", "A4", "A5", "A7", "B3", "C4", "D1", "D3", "D4", "D5", "G1", "G2", "G4", "H2"]
+  },
+  {
+    "id": 4,
+    "titulo": "UX Product Owner (Personal Loans)",
+    "empresa": "Revolut",
+    "modelo": "Brasil (Remoto)",
+    "foco": "Produto, ROI, Análise de Dados, Fintech/Crédito e Liderança de Stakeholders",
+    "lacunasHard": [
+      "Gestão de produto: roadmap, métricas de sucesso e priorização por ROI",
+      "Experiência em fintech/banking",
+      "Produtos de crédito e empréstimo",
+      "Análise de dados e pesquisa de mercado para embasar decisões",
+      "Lançamento de produto do zero com bom entendimento de UX/UI"
+    ],
+    "lacunasSoft": [
+      "Gestão de pessoas (1+ ano)",
+      "Comunicação com a alta gestão e stakeholders",
+      "Formular e defender a visão e a narrativa do produto",
+      "Entregar resultados mensuráveis sob ambiguidade",
+      "Impulso empreendedor e iniciativa de nunca se acomodar"
+    ],
+    "modulosChave": ["B4", "B5", "C1", "C2", "C3", "C4", "C5", "C6", "F2", "G3", "G5"]
+  },
+  {
+    "id": 5,
+    "titulo": "UX/UI Designer Pleno (Sizebay)",
+    "empresa": "Audaces (Sizebay)",
+    "modelo": "Joinville, SC (Híbrido)",
+    "foco": "Figma avançado, Pesquisa com usuários, IA/Jornadas, Analytics/A/B e IA no design",
+    "lacunasHard": [
+      "Pesquisa com usuários: entrevistas e testes de usabilidade",
+      "Arquitetura de informação e mapeamento de jornadas",
+      "Figma avançado (variantes, auto layout, protótipos interativos) e fundamentos de UI",
+      "Métricas e ferramentas de análise (Google Analytics, Hotjar, Clarity, testes A/B)",
+      "Portfólio com cases que mostrem processo e resultados, e uso de IA no design"
+    ],
+    "lacunasSoft": [
+      "Apresentar e defender decisões de design",
+      "Receber e incorporar feedback",
+      "Trabalhar junto a POs e desenvolvedores até o handoff",
+      "Decidir com base em evidências e métricas",
+      "Inglês avançado (diferencial)"
+    ],
+    "modulosChave": ["B1", "B2", "B3", "B4", "B5", "B6", "B7", "C1", "C2", "C3", "E1", "G1", "G2", "G4", "G5"]
+  },
+  {
+    "id": 6,
+    "titulo": "Analista UX Pleno",
+    "empresa": "G4F",
+    "modelo": "Brasília, DF (Presencial)",
+    "foco": "Pesquisa quali/quanti, Testes de usabilidade, QA de UX, Motion UI, GA4 e Workshops",
+    "lacunasHard": [
+      "Pesquisas de UX qualitativas e quantitativas",
+      "Testes de usabilidade e QA da experiência",
+      "Design gráfico, ilustração e motion graphics (animações para produtos digitais)",
+      "Google Analytics e monitoramento de métricas",
+      "UI em nível avançado, com arquitetura da informação e design de interação"
+    ],
+    "lacunasSoft": [
+      "Facilitação e condução de workshops",
+      "Empatia e escuta ativa com usuários e áreas",
+      "Comunicação clara e objetiva",
+      "Organização e gestão de prioridades",
+      "Proatividade e senso de dono"
+    ],
+    "modulosChave": ["B1", "B2", "B4", "B5", "B6", "B7", "C1", "C2", "G3", "G4"]
+  },
+  {
+    "id": 7,
+    "titulo": "Especialista Frontend (REACT)",
+    "empresa": "Vivo (Telefônica Brasil)",
+    "modelo": "São Paulo, SP",
+    "foco": "React+TS escalável, Estado, Microfrontends, Testes, Performance, WCAG e OAuth/OIDC",
+    "lacunasHard": [
+      "TypeScript",
+      "Gerenciamento de estado (Redux, Zustand, Context API)",
+      "Arquitetura modular escalável e microfrontends",
+      "Testes automatizados (Jest, React Testing Library) e CI/CD",
+      "Performance web, acessibilidade (WCAG), Vite/Webpack e autenticação OAuth/OIDC"
+    ],
+    "lacunasSoft": [
+      "Avaliar trade-offs e sustentar decisões arquiteturais",
+      "Apoiar e orientar outros times na adoção de padrões",
+      "Resolver problemas técnicos complexos com autonomia",
+      "Comunicação técnica com diferentes áreas em ambiente corporativo",
+      "Visão sistêmica para evoluir frameworks e bibliotecas corporativas"
+    ],
+    "modulosChave": ["A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "B3", "D5", "G1", "G5"]
+  },
+  {
+    "id": 8,
+    "titulo": "Desenvolvedor(a) Frontend ReactJS | Cloud AWS & IA",
+    "empresa": "Cedro Technologies",
+    "modelo": "Brasil (Remoto)",
+    "foco": "React+TS sólido, AWS prática, IA no ciclo de dev, CI/CD e Renda Fixa",
+    "lacunasHard": [
+      "TypeScript e React em nível sólido com experiência profissional",
+      "AWS na prática (serviços, implantação e integração)",
+      "IA aplicada ao desenvolvimento de software",
+      "Testes, CI/CD e microsserviços / aplicações distribuídas",
+      "Domínio do mercado financeiro e de produtos de Renda Fixa"
+    ],
+    "lacunasSoft": [
+      "Comunicação clara com times técnicos e não técnicos",
+      "Colaboração com profissionais de diferentes áreas",
+      "Foco em qualidade técnica e experiência do usuário",
+      "Participar de revisões de código e decisões de arquitetura",
+      "Postura de melhoria contínua nas aplicações"
+    ],
+    "modulosChave": ["A2", "A3", "A4", "A5", "A6", "A8", "D1", "D5", "D6", "D7", "E2", "E3", "F2", "G1", "G4", "H4"]
+  },
+  {
+    "id": 9,
+    "titulo": "Product Engineer",
+    "empresa": "The Flex",
+    "modelo": "Montenegro, RS (Remoto)",
+    "foco": "Produto ponta a ponta: React+TS, Python/FastAPI, Supabase, AWS Serverless e Agentes LLM",
+    "lacunasHard": [
+      "FastAPI e backend Python em produção",
+      "TypeScript",
+      "AWS serverless e arquitetura orientada a eventos",
+      "Integrações com Stripe, Twilio, OpenAI e agentes baseados em LLM",
+      "Docker, GitHub Actions e deploy ponta a ponta com testes"
+    ],
+    "lacunasSoft": [
+      "Mentalidade de produto (entender por que o usuário precisa da funcionalidade)",
+      "Trabalhar diretamente com clientes, designers e fundadores",
+      "Transformar problema ambíguo em solução funcional",
+      "Julgamento sobre escopo e trade-offs técnicos",
+      "Autonomia e viés de entregar, aprender e iterar"
+    ],
+    "modulosChave": ["A2", "A3", "A4", "A5", "A7", "C1", "C3", "C4", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "E3", "E4", "E5", "G3", "G5"]
+  },
+  {
+    "id": 10,
+    "titulo": "Full Stack/Scientific Developer (Python)",
+    "empresa": "Halliburton",
+    "modelo": "Rio de Janeiro (Remoto)",
+    "foco": "Python Científico (NumPy/Pandas), React/TS/Angular, Geoespacial/3D e RAG/Agentes/Guardrails",
+    "lacunasHard": [
+      "NumPy, Pandas, estatística e estruturas de dados/algoritmos",
+      "TypeScript e Angular, além de React",
+      "Visualização geoespacial (CRS, GIS, Deck.gl, CesiumJS) e WebGL/Three.js",
+      "LLMs, IA agêntica, RAG e guardrails",
+      "Backend (FastAPI/Django), SQL/NoSQL e microsserviços"
+    ],
+    "lacunasSoft": [
+      "Inglês avançado, escrito e verbal",
+      "Independência em ambiente acelerado",
+      "Depuração e resolução analítica de problemas",
+      "Colaboração com times multifuncionais",
+      "Aprender rapidamente um domínio novo (energia e óleo & gás)"
+    ],
+    "modulosChave": ["A2", "A3", "A8", "C1", "C3", "C4", "C5", "C6", "D2", "D3", "D7", "E3", "E4", "E5", "F3", "F5", "G2", "G3", "G4", "H1", "H3"]
+  }
+]

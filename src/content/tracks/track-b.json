@@ -1,0 +1,597 @@
+{
+  "id": "B",
+  "titulo": "UI/UX, Figma Avançado e Pesquisa",
+  "subtitulo": "Do olhar apurado de interface (tipografia, grid, cor, Tailwind) ao Figma de produção, Design Systems, Arquitetura da Informação, Pesquisa e Testes de Usabilidade.",
+  "corToken": "sage",
+  "ordemPrioridade": 2,
+  "vagasPrincipais": [1, 2, 4, 5, 6, 7],
+  "modules": [
+    {
+      "id": "B1",
+      "trackId": "B",
+      "ordemNaTrilha": 1,
+      "titulo": "Fundamentos de UI com Opinião (Tipografia, Grid, Espaçamento, Cor e Tailwind)",
+      "duracaoDias": 2,
+      "prerequisitos": [],
+      "vagas": [1, 2, 5, 6],
+      "statusConteudo": "completo",
+      "porQueCurto": "Bom gosto em UI não é dom mágico: é hierarquia tipográfica, escala de espaçamento consistente e contraste intencional.",
+      "porQue": "Interfaces com 'cara de template genérico' quase sempre falham nos mesmos 4 pontos: falta de hierarquia (tudo tem o mesmo peso visual), espaçamento aleatório sem escala (4/8px), cores demais competindo por atenção e linhas de texto longas demais. Dominar fundamentos de UI junto com Tailwind dá velocidade para desenhar direto no código quando faz sentido — e critério para não aceitar layouts medíocres de IA. Vagas 1, 2, 5 e 6 cobram opinião real sobre tipografia, espaçamento e cor.",
+      "missaoPratica": {
+        "tempoMin": 15,
+        "passo": "Pegue uma tela bagunçada (ou um card de produto antigo seu) e aplique 3 regras mecânicas: (1) remova metade das bordas e use espaçamento generoso na escala de 4/8px, (2) defina só 3 níveis de texto (título forte, corpo legível, meta discreta), (3) use apenas 1 cor de destaque para a ação principal.",
+        "microPasso5Min": "Abra um site que você admira (ex.: Stripe, Linear ou Notion), dê Zoom 100% e anote quantas cores realmente diferentes aparecem na tela e qual é a largura máxima dos parágrafos."
+      },
+      "aprendaFazendo": {
+        "titulo": "Redesign de Uma Tela de Produto/Dashboard com Sistema de Escala",
+        "objetivo": "Redesenhar em HTML + Tailwind CSS (ou Figma + código) uma tela densa de console/dashboard, documentando sua escala tipográfica, sistema de cores (neutros + 1 acento + semânticas) e ritmo de espaçamento.",
+        "criteriosPronto": [
+          "Escala de espaçamento consistente baseada em múltiplos de 4px/8px",
+          "Hierarquia visual clara onde o olho sabe em 2 segundos qual é a ação primária da tela",
+          "Paleta enxuta (neutros quentes ou frios + 1 cor primária + estados de sucesso/aviso/erro) passando em contraste WCAG AA",
+          "Texto explicando 1 decisão de design difícil que você tomou (treino direto para a candidatura da Vaga 1!)"
+        ]
+      },
+      "materiais": [
+        {
+          "titulo": "Tailwind CSS — Styling with Utility Classes (Docs Oficial)",
+          "tipo": "doc",
+          "idioma": "EN",
+          "tempoMin": 25,
+          "oQueVoceGanha": "Entende como tokens de espaçamento, escala tipográfica e design responsivo funcionam de forma sistemática.",
+          "url": "https://tailwindcss.com/docs/styling-with-utility-classes",
+          "verificadoEm": "2026-12-04"
+        },
+        {
+          "titulo": "web.dev — Learn Responsive Design",
+          "tipo": "guia",
+          "idioma": "EN",
+          "tempoMin": 30,
+          "oQueVoceGanha": "Domina grids fluidos, tipografia responsiva e adaptação mobile-first sem gambiarra.",
+          "url": "https://web.dev/learn/design",
+          "verificadoEm": "2026-12-04"
+        },
+        {
+          "titulo": "Refactoring UI — Referência de Design Tático para Devs",
+          "tipo": "guia",
+          "idioma": "EN",
+          "tempoMin": 20,
+          "oQueVoceGanha": "O guia prático criado pelos autores do Tailwind com regras concretas de hierarquia, contraste e espaçamento.",
+          "url": "https://www.refactoringui.com/",
+          "verificadoEm": "2026-12-04"
+        },
+        {
+          "titulo": "Vídeo: Fundamentos de UI Design (Hierarquia, Grid e Espaçamento)",
+          "tipo": "video",
+          "idioma": "PT",
+          "tempoMin": 25,
+          "oQueVoceGanha": "Exemplos visuais de 'antes e depois' mostrando como pequenos ajustes transformam uma tela comum.",
+          "verificarLink": true,
+          "termoBusca": "fundamentos UI design hierarquia visual espacamento tipografia antes e depois youtube"
+        }
+      ],
+      "mapaMental": {
+        "mermaid": "flowchart LR\n  UI[\"Fundamentos de UI\"] --> H[\"Hierarquia Visual\"]\n  UI --> E[\"Espaçamento & Grid\"]\n  UI --> C[\"Sistema de Cor\"]\n  UI --> T[\"Tipografia\"]\n  H --> H1[\"Tamanho + Peso + Cor (não só tamanho)\"]\n  E --> E1[\"Lei da Proximidade + Escala 4/8px\"]\n  C --> C1[\"90% neutros + 1 acento + semânticas\"]\n  T --> T1[\"Linha 50-75 caracteres + line-height 1.5+\"]",
+        "resumoAcessivel": [
+          "Hierarquia visual: combinar tamanho, peso e contraste para guiar o olhar sem poluir.",
+          "Espaçamento e Grid: usar Lei da Proximidade (itens relacionados ficam mais próximos) e múltiplos de 4/8px.",
+          "Sistema de Cor: 90% neutros, 1 acento principal para ações e cores semânticas para status.",
+          "Tipografia: largura de leitura confortável (50 a 75 caracteres) e entrelinha generosa."
+        ]
+      },
+      "testeRapido": {
+        "perguntas": [
+          {
+            "pergunta": "Por que usar apenas tamanho de fonte diferente raramente cria uma boa hierarquia visual?",
+            "dicaResposta": "Porque títulos grandes e finos podem competir com subtítulos escuros; combinar peso, cor (contraste) e espaçamento cria separação clara sem precisar de fontes gigantes."
+          },
+          {
+            "pergunta": "Como a Lei da Proximidade ajuda a eliminar bordas e linhas divisórias desnecessárias?",
+            "dicaResposta": "Quando o espaço entre grupos é claramente maior que o espaço dentro de cada grupo, o cérebro separa os blocos naturalmente sem precisar de caixas pesadas."
+          },
+          {
+            "pergunta": "Quando faz sentido prototipar direto no Tailwind em vez de desenhar tudo antes no Figma?",
+            "dicaResposta": "Quando os componentes base já existem e você precisa validar responsividade real, estados de foco ou dados reais no navegador rapidamente."
+          }
+        ],
+        "desafioPratico": "Pegue uma captura de tela de uma página real, marque com retângulos onde falta respiro ou onde dois botões competem pela atenção e proponha 3 correções."
+      },
+      "entregavelPortfolio": "Página de produto + landing desenhada e codada em Tailwind, publicada com link ao vivo e 1 parágrafo explicando a decisão de design mais difícil."
+    },
+    {
+      "id": "B2",
+      "trackId": "B",
+      "ordemNaTrilha": 2,
+      "titulo": "Figma Avançado: Auto Layout, Variantes, Variáveis e Protótipos Interativos",
+      "duracaoDias": 3,
+      "prerequisitos": ["B1"],
+      "vagas": [1, 5, 6],
+      "statusConteudo": "completo",
+      "porQueCurto": "Usar Figma como ferramenta de engenharia (Auto Layout = Flexbox, Variáveis = CSS Tokens) corta retrabalho pela metade.",
+      "porQue": "Desenhar telas soltas arrastando retângulos até funciona no primeiro dia, mas vira pesadelo assim que o PM muda o texto de um botão ou pede modo escuro. Auto Layout espelha o Flexbox do CSS, Variantes modelam estados reais (default/hover/disabled/error) e Variáveis criam tokens que trocam de tema com 1 clique. Evite criar centenas de variantes combinatórias quando Component Properties (boolean/text/instance swap) mantêm tudo enxuto. Essencial nas vagas 1, 5 e 6.",
+      "missaoPratica": {
+        "tempoMin": 15,
+        "passo": "Abra o Figma, crie um botão com Auto Layout (`Shift + A`), transforme em Componente (`Ctrl + Alt + K`), adicione uma Variante `hover` e uma propriedade booleana `mostrarIcone`. Teste redimensionar o frame pai com `Fill container` vs `Hug contents`.",
+        "microPasso5Min": "Crie 1 card simples no Figma com título + descrição + botão e aperte `Shift + A` (Auto Layout). Troque o título por um texto de 3 linhas e veja o card crescer sem quebrar."
+      },
+      "aprendaFazendo": {
+        "titulo": "Mini Kit Interativo no Figma com Variáveis Claro/Escuro",
+        "objetivo": "Criar um arquivo organizado no Figma contendo 5 componentes reais (Button, Input com estados, Badge, Card e Modal), usando Variáveis para cores Light/Dark e um protótipo navegável de 3 telas.",
+        "criteriosPronto": [
+          "Todos os frames e componentes responsivos usando Auto Layout (zero elementos 'soltos' quebrando ao mudar o texto)",
+          "Variáveis configuradas com 2 modos (Light e Dark) aplicados aos componentes",
+          "Uso de Component Properties (Texto, Booleano, Instance Swap) evitando explosão de variantes",
+          "Protótipo clicável com transições suaves e estados interativos testáveis no link compartilhado"
+        ]
+      },
+      "materiais": [
+        {
+          "titulo": "Figma Help — Explore Auto Layout Properties",
+          "tipo": "doc",
+          "idioma": "EN",
+          "tempoMin": 25,
+          "oQueVoceGanha": "Domina Hug, Fill, Fixed, Wrap e alinhamento exatamente como no CSS Flexbox.",
+          "url": "https://help.figma.com/hc/en-us/articles/360040451373-Explore-auto-layout-properties",
+          "verificadoEm": "2026-12-04"
+        },
+        {
+          "titulo": "Figma Help — Guide to Variables in Figma",
+          "tipo": "doc",
+          "idioma": "EN",
+          "tempoMin": 25,
+          "oQueVoceGanha": "Aprende a criar coleções de tokens semânticos e alternar Light/Dark ou densidades automaticamente.",
+          "url": "https://help.figma.com/hc/en-us/articles/15339657135383-Guide-to-variables-in-Figma",
+          "verificadoEm": "2026-12-04"
+        },
+        {
+          "titulo": "Figma Help — Create and Use Variants",
+          "tipo": "doc",
+          "idioma": "EN",
+          "tempoMin": 20,
+          "oQueVoceGanha": "Estrutura variantes limpas para tamanhos, hierarquias e estados de interação.",
+          "url": "https://help.figma.com/hc/en-us/articles/360056440594-Create-and-use-variants",
+          "verificadoEm": "2026-12-04"
+        },
+        {
+          "titulo": "Figma Help — Guide to Prototyping",
+          "tipo": "doc",
+          "idioma": "EN",
+          "tempoMin": 20,
+          "oQueVoceGanha": "Cria fluxos navegáveis realistas para validar em testes de usabilidade antes de codar.",
+          "url": "https://help.figma.com/hc/en-us/articles/360040314193-Guide-to-prototyping-in-Figma",
+          "verificadoEm": "2026-12-04"
+        }
+      ],
+      "mapaMental": {
+        "mermaid": "flowchart LR\n  F[\"Figma Profissional\"] --> AL[\"Auto Layout (= Flexbox)\"]\n  F --> V[\"Variáveis (= Design Tokens)\"]\n  F --> C[\"Componentes & Variantes\"]\n  F --> P[\"Protótipos Interativos\"]\n  AL --> AL1[\"Hug vs Fill vs Fixed\"]\n  V --> V1[\"Primitivos → Semânticos (Light/Dark)\"]\n  C --> C1[\"States + Component Properties\"]\n  P --> P1[\"Validar fluxo antes de gastar código\"]",
+        "resumoAcessivel": [
+          "Auto Layout funciona como CSS Flexbox: dominar Hug contents, Fill container e Fixed width.",
+          "Variáveis separam tokens primitivos de tokens semânticos (permitindo modos Light e Dark).",
+          "Componentes e Variantes combinados com Component Properties evitam dezenas de variações redundantes.",
+          "Protótipos interativos permitem testar um fluxo com usuários antes de investir dias em código."
+        ]
+      },
+      "testeRapido": {
+        "perguntas": [
+          {
+            "pergunta": "Qual a diferença entre `Hug contents` e `Fill container` no Auto Layout e qual o equivalente em CSS?",
+            "dicaResposta": "`Hug` faz o elemento encolher/crescer conforme o conteúdo (`width: fit-content`); `Fill` faz ocupar todo o espaço disponível do pai (`flex: 1` ou `width: 100%`)."
+          },
+          {
+            "pergunta": "Por que criar variáveis semânticas (`bg-surface`, `text-primary`) apontando para primitivas (`stone-50`, `stone-900`) em vez de aplicar a cor crua direto nas telas?",
+            "dicaResposta": "Porque permite trocar todo o tema (Light/Dark ou rebranding) alterando o mapeamento em um único lugar sem editar cada componente."
+          },
+          {
+            "pergunta": "Quando usar Component Properties em vez de criar mais variantes de um botão?",
+            "dicaResposta": "Para opções independentes como 'mostrar ícone à esquerda' ou texto customizado; criar variantes para cada combinação multiplica o número de componentes exponencialmente."
+          }
+        ],
+        "desafioPratico": "Pegue o botão do seu arquivo Figma e troque o modo do frame pai de Light para Dark sem mudar manualmente nenhuma cor dentro do botão."
+      },
+      "entregavelPortfolio": "Link público de visualização do seu arquivo Figma organizado (capa limpa, página de Tokens/Variáveis, página de Componentes e protótipo clicável)."
+    },
+    {
+      "id": "B3",
+      "trackId": "B",
+      "ordemNaTrilha": 3,
+      "titulo": "Design Systems na Prática: Tokens, Componentes e Handoff Dev-Design",
+      "duracaoDias": 3,
+      "prerequisitos": ["B2", "A3"],
+      "vagas": [1, 2, 3, 5, 7],
+      "statusConteudo": "completo",
+      "porQueCurto": "Um Design System de verdade conecta Figma e código pela mesma linguagem de tokens — acabando com o 'não ficou igual ao mockup'.",
+      "porQue": "Muitos times chamam uma pasta parada no Figma de 'Design System', enquanto o código tem 6 versões diferentes do mesmo botão. Um Design System vivo tem: tokens compartilhados (CSS variables/JSON), componentes acessíveis e documentados (ex.: Storybook), regras claras de uso ('faça / não faça') e handoff colaborativo (estados de erro, vazio, carregamento e teclado — não só o caminho feliz!). Não construa um DS gigantesco para um MVP de 2 semanas; extraia padrões conforme eles se repetem. Central para as vagas 1, 2, 3, 5 e 7.",
+      "missaoPratica": {
+        "tempoMin": 15,
+        "passo": "Liste todos os estados que um único componente `<Input>` precisa no código real além do padrão: focus, hover, error, disabled, loading/validating, texto muito longo e leitor de tela. Confira se eles existem no seu Figma.",
+        "microPasso5Min": "Escreva 6 variáveis CSS (`--bg-page`, `--bg-surface`, `--text-primary`, `--accent-primary`, `--radius-md`, `--space-4`) com exatamente o mesmo nome das variáveis do seu Figma."
+      },
+      "aprendaFazendo": {
+        "titulo": "Mini Design System Documentado (Figma + React/Tailwind + Storybook)",
+        "objetivo": "Implementar 5 componentes base acessíveis (Button, Input, Badge, Card, Dialog) em React + TS + Tailwind usando exatamente os mesmos nomes de tokens do seu arquivo Figma e documentá-los com exemplos de uso e estados.",
+        "criteriosPronto": [
+          "Mesmo vocabulário de tokens no Figma e nas variáveis CSS do código",
+          "Todos os 5 componentes cobrindo estados: default, hover, focus-visible, disabled, error e loading (quando aplicável)",
+          "Documentação interativa (Storybook ou página `/design-system` dedicada) com notas de acessibilidade e 'quando usar / não usar'",
+          "Checklist de handoff preenchido (responsividade, estados vazios/erro, comportamento de teclado)"
+        ]
+      },
+      "materiais": [
+        {
+          "titulo": "DesignSystems.com — Guias Práticos (Figma)",
+          "tipo": "guia",
+          "idioma": "EN",
+          "tempoMin": 30,
+          "oQueVoceGanha": "Explica governança, nomenclatura de tokens e como evitar que o Design System vire um gargalo.",
+          "url": "https://www.designsystems.com/",
+          "verificadoEm": "2026-12-04"
+        },
+        {
+          "titulo": "Storybook — Documentação Oficial",
+          "tipo": "doc",
+          "idioma": "EN",
+          "tempoMin": 25,
+          "oQueVoceGanha": "Aprende a isolar, testar visualmente e documentar componentes React para designers e devs.",
+          "url": "https://storybook.js.org/docs",
+          "verificadoEm": "2026-12-04"
+        },
+        {
+          "titulo": "Vídeo: Design System na Prática — Do Figma ao React com Tokens",
+          "tipo": "video",
+          "idioma": "PT",
+          "tempoMin": 30,
+          "oQueVoceGanha": "Fluxo real de sincronização de design tokens e handoff entre design e front-end.",
+          "verificarLink": true,
+          "termoBusca": "Design System Figma para React design tokens Storybook portugues youtube"
+        }
+      ],
+      "mapaMental": {
+        "mermaid": "flowchart LR\n  DS[\"Design System Vivo\"] --> TK[\"Tokens Compartilhados\"]\n  DS --> CP[\"Componentes Acessíveis\"]\n  DS --> HO[\"Handoff Real\"]\n  DS --> GV[\"Governança Leve\"]\n  TK --> TK1[\"Mesmo nome no Figma e no CSS\"]\n  CP --> CP1[\"Todos os estados + WCAG AA\"]\n  HO --> HO1[\"Vazio, Erro, Loading, Teclado, Mobile\"]\n  GV --> GV1[\"Extrair padrões reais, não inventar cedo\"]",
+        "resumoAcessivel": [
+          "Tokens compartilhados: manter a mesma nomenclatura semântica no Figma e nas variáveis CSS.",
+          "Componentes acessíveis: cobrir foco, disabled, erro e loading com suporte a teclado.",
+          "Handoff real: especificar não só a tela perfeita, mas estados vazios, erros, carregando e quebras mobile.",
+          "Governança leve: extrair para o DS aquilo que se repete de verdade; evitar sobre-engenharia."
+        ]
+      },
+      "testeRapido": {
+        "perguntas": [
+          {
+            "pergunta": "Por que um handoff só com o 'caminho feliz' (dados perfeitos no desktop) atrasa o desenvolvimento?",
+            "dicaResposta": "Porque o dev precisará improvisar estados vazios, mensagens de erro, textos longos, carregamento e adaptação mobile durante a implementação."
+          },
+          {
+            "pergunta": "Quando NÃO vale a pena construir um Design System completo do zero?",
+            "dicaResposta": "Em protótipos descartáveis ou MVPs iniciais cujo produto ainda não validou o básico — nesse caso, comece com primitivos prontos (ex.: Radix/Tailwind) e poucos tokens."
+          },
+          {
+            "pergunta": "Qual é o papel da documentação 'Quando NÃO usar' em um componente de Design System?",
+            "dicaResposta": "Evita que devs e designers usem o componente errado (ex.: usar Modal para uma confirmação simples ou Toast para um erro crítico que exige ação)."
+          }
+        ],
+        "desafioPratico": "Pegue uma tela de outro projeto e faça um mini handoff anotando: 1 estado vazio, 1 estado de erro de rede e 1 comportamento de teclado esperado."
+      },
+      "entregavelPortfolio": "Mini Design System publicado (Storybook ou página interativa no ar) + link do Figma espelhado com o mesmo vocabulário de tokens."
+    },
+    {
+      "id": "B4",
+      "trackId": "B",
+      "ordemNaTrilha": 4,
+      "titulo": "Arquitetura da Informação, Fluxos e Mapeamento de Jornadas",
+      "duracaoDias": 2,
+      "prerequisitos": ["B1"],
+      "vagas": [4, 5, 6],
+      "statusConteudo": "completo",
+      "porQueCurto": "Antes de escolher cor ou botão, o usuário precisa encontrar o que procura e entender em que passo está.",
+      "porQue": "Nenhuma UI bonita salva um app cujo menu esconde as funções principais ou cujo fluxo obriga o usuário a repetir informações em 5 telas. Arquitetura da Informação (AI) organiza conteúdo segundo o modelo mental do usuário (não segundo o organograma interno da empresa!), usando técnicas rápidas como Card Sorting, Tree Testing, User Flows e Mapas de Jornada. Pular essa etapa e ir direto para alta fidelidade desperdiça horas redesenhando telas erradas. Muito cobrado nas vagas 4, 5 e 6.",
+      "missaoPratica": {
+        "tempoMin": 15,
+        "passo": "Escolha um fluxo que te irrita em um app que você usa (ex.: cancelar assinatura, pedir reembolso ou agendar consulta). Desenhe em caixas simples cada tela, decisão (sim/não) e ponto de dor onde o usuário fica em dúvida.",
+        "microPasso5Min": "Escreva em 10 post-its (ou linhas de texto) as seções de um app de estudos e tente agrupá-las em no máximo 4 itens de menu que façam sentido em 3 segundos."
+      },
+      "aprendaFazendo": {
+        "titulo": "Reestruturação de Navegação + Mapa de Jornada de Ponta a Ponta",
+        "objetivo": "Escolher um produto real (ex.: portal universitário ou app de finanças), mapear a jornada atual identificando pontos de atrito, propor uma nova Arquitetura da Informação e validar a navegação com 3 pessoas (mini Tree Test).",
+        "criteriosPronto": [
+          "Mapa de Jornada com colunas: Etapa, Ação do Usuário, Pensamento/Emoção, Ponto de Dor e Oportunidade",
+          "Sitemap e User Flow claro (incluindo caminhos de exceção/erro)",
+          "Teste rápido de navegação (Tree Test informal) com 3 pessoas anotando taxa de acerto e onde hesitaram",
+          "Justificativa de 1 parágrafo sobre o que mudou na hierarquia de navegação após ouvir as 3 pessoas"
+        ]
+      },
+      "materiais": [
+        {
+          "titulo": "Nielsen Norman Group — Information Architecture Study Guide",
+          "tipo": "guia",
+          "idioma": "EN",
+          "tempoMin": 30,
+          "oQueVoceGanha": "Compilado científico de referência mundial sobre organização, rotulagem, Card Sorting e Tree Testing.",
+          "url": "https://www.nngroup.com/articles/ia-study-guide/",
+          "verificadoEm": "2026-12-04"
+        },
+        {
+          "titulo": "Nielsen Norman Group — Journey Mapping 101",
+          "tipo": "artigo",
+          "idioma": "EN",
+          "tempoMin": 20,
+          "oQueVoceGanha": "Explica a anatomia de um Mapa de Jornada útil (que gera ação) vs. um pôster bonito que ninguém lê.",
+          "url": "https://www.nngroup.com/articles/journey-mapping-101/",
+          "verificadoEm": "2026-12-04"
+        },
+        {
+          "titulo": "Vídeo: Arquitetura da Informação, User Flow e Card Sorting na Prática",
+          "tipo": "video",
+          "idioma": "PT",
+          "tempoMin": 25,
+          "oQueVoceGanha": "Exemplos em português de como estruturar menus e fluxos antes de abrir telas de alta fidelidade.",
+          "verificarLink": true,
+          "termoBusca": "arquitetura da informacao UX card sorting user flow mapa de jornada youtube"
+        }
+      ],
+      "mapaMental": {
+        "mermaid": "flowchart LR\n  AI[\"Arquitetura da Informação\"] --> O[\"Organização & Rotulagem\"]\n  AI --> J[\"Mapa de Jornada\"]\n  AI --> FL[\"User Flows\"]\n  AI --> V[\"Validação Rápida\"]\n  O --> O1[\"Modelo mental do usuário, não da empresa\"]\n  J --> J1[\"Ações + Dores + Oportunidades\"]\n  FL --> FL1[\"Caminho feliz + caminhos de erro\"]\n  V --> V1[\"Card Sorting (agrupar) + Tree Test (encontrar)\"]",
+        "resumoAcessivel": [
+          "Organização e rotulagem: estruturar menus pela linguagem e modelo mental do usuário, não pelos departamentos da empresa.",
+          "Mapa de Jornada: visualizar a experiência ponta a ponta com dores e oportunidades concretas.",
+          "User Flows: mapear decisões, ramificações e exceções antes de desenhar UI detalhada.",
+          "Validação rápida: Card Sorting para descobrir agrupamentos e Tree Testing para testar se acham os itens."
+        ]
+      },
+      "testeRapido": {
+        "perguntas": [
+          {
+            "pergunta": "Qual a diferença entre Card Sorting e Tree Testing, e quando usar cada um?",
+            "dicaResposta": "Card Sorting serve para descobrir como usuários agrupam temas (criar a estrutura); Tree Testing serve para testar se usuários conseguem encontrar algo em uma estrutura já proposta (avaliar a navegação)."
+          },
+          {
+            "pergunta": "Por que estruturar um site seguindo os departamentos internos da empresa costuma confundir o usuário?",
+            "dicaResposta": "Porque o usuário entra com uma tarefa/problema (ex.: '2ª via do boleto') e não sabe nem se importa qual diretoria interna cuida disso."
+          },
+          {
+            "pergunta": "Quando um Mapa de Jornada NÃO traz valor?",
+            "dicaResposta": "Quando é preenchido só com suposições da equipe sem contato com usuários reais e nunca é conectado a métricas ou decisões de backlog."
+          }
+        ],
+        "desafioPratico": "Escreva 3 tarefas de Tree Test (sem usar nos enunciados a mesma palavra do menu!) para testar a navegação deste próprio site de roadmap."
+      },
+      "entregavelPortfolio": "Case de estudo focado em Arquitetura da Informação + Mapa de Jornada + resultado do mini Tree Test com antes/depois do menu."
+    },
+    {
+      "id": "B5",
+      "trackId": "B",
+      "ordemNaTrilha": 5,
+      "titulo": "Pesquisa com Usuários (Qualitativa e Quantitativa) e Entrevistas sem Viés",
+      "duracaoDias": 2,
+      "prerequisitos": ["B4"],
+      "vagas": [4, 5, 6],
+      "statusConteudo": "completo",
+      "porQueCurto": "Perguntar 'você usaria esse app?' quase sempre gera elogio falso; investigar comportamentos passados revela problemas reais.",
+      "porQue": "Construir meses de código em cima de uma hipótese não validada é o desperdício mais caro em produto. Pesquisa qualitativa (entrevistas em profundidade, observação) explica o *porquê* dos comportamentos, enquanto a quantitativa (surveys bem desenhadas, dados de uso) mede o *quanto* e *onde* acontece. O segredo de boas entrevistas é perguntar sobre a última vez real que a pessoa enfrentou o problema — nunca induzir a resposta. Requisito central das vagas 4, 5 e 6.",
+      "missaoPratica": {
+        "tempoMin": 15,
+        "passo": "Reescreva 3 perguntas enviesadas em perguntas neutras baseadas em fatos passados. Exemplo ruim: 'Você gostaria de um botão de IA que resume seus estudos?' → Exemplo bom: 'Me conta como foi a última vez que você precisou revisar um assunto difícil. O que você fez primeiro?'",
+        "microPasso5Min": "Escreva 1 objetivo de pesquisa claro em 1 frase ('Entender como estudantes de computação decidem o que estudar cada semana') e 3 perguntas abertas sobre experiências reais da última semana."
+      },
+      "aprendaFazendo": {
+        "titulo": "Mini Pesquisa Real com 4 Entrevistas + Matriz de Achados",
+        "objetivo": "Planejar um roteiro curto (15 min), conduzir 4 entrevistas reais (colegas, amigos ou comunidade sobre um problema real de produto), transcrever/sintetizar padrões em uma matriz de achados e gerar 3 hipóteses acionáveis.",
+        "criteriosPronto": [
+          "Plano de pesquisa de 1 página: objetivo, perfil dos participantes, 6 perguntas abertas sem viés",
+          "Notas de 4 entrevistas reais separando claramente 'fala/fato observado' de 'interpretação sua'",
+          "Síntese agrupando padrões que apareceram em pelo menos 2 participantes + 1 dado quantitativo complementar",
+          "3 recomendações de produto/UX priorizadas ligadas diretamente às evidências coletadas"
+        ]
+      },
+      "materiais": [
+        {
+          "titulo": "Nielsen Norman Group — User Interviews 101",
+          "tipo": "artigo",
+          "idioma": "EN",
+          "tempoMin": 25,
+          "oQueVoceGanha": "Guia direto de como preparar roteiro, evitar perguntas indutivas e escutar ativamente.",
+          "url": "https://www.nngroup.com/articles/user-interviews/",
+          "verificadoEm": "2026-12-04"
+        },
+        {
+          "titulo": "Vídeo: UX Research na Prática — Como Fazer Entrevistas sem Viés",
+          "tipo": "video",
+          "idioma": "PT",
+          "tempoMin": 25,
+          "oQueVoceGanha": "Exemplos reais de perguntas ruins vs. boas e como sintetizar achados para o time de produto.",
+          "verificarLink": true,
+          "termoBusca": "UX research entrevistas com usuarios sem vies roteiro sintese youtube portugues"
+        }
+      ],
+      "mapaMental": {
+        "mermaid": "flowchart LR\n  P[\"Pesquisa com Usuários\"] --> QL[\"Qualitativa (Por quê?)\"]\n  P --> QN[\"Quantitativa (Quanto?)\"]\n  P --> EN[\"Entrevistas sem Viés\"]\n  P --> SI[\"Síntese Acionável\"]\n  QL --> QL1[\"Entrevistas e observação contextual\"]\n  QN --> QN1[\"Surveys curtas e dados de uso\"]\n  EN --> EN1[\"Fatos do passado > promessas do futuro\"]\n  EN --> EN2[\"Silêncio confortável + 'me conta mais'\"]\n  SI --> SI1[\"Evidência → Insight → Hipótese de produto\"]",
+        "resumoAcessivel": [
+          "Pesquisa qualitativa responde o 'por quê' (entrevistas, observação); quantitativa responde 'quanto' e 'onde' (surveys, analytics).",
+          "Entrevistas sem viés focam em comportamentos reais do passado, nunca em perguntas hipotéticas ('você compraria?').",
+          "Síntese acionável separa fato de opinião e conecta cada recomendação a evidências reais."
+        ]
+      },
+      "testeRapido": {
+        "perguntas": [
+          {
+            "pergunta": "Por que perguntar 'Você usaria essa funcionalidade se a gente lançasse?' gera dados enganosos?",
+            "dicaResposta": "Pessoas tendem a ser educadas e superestimar seu comportamento futuro; o que prevê comportamento real é o que elas já fizeram, tentaram ou pagaram no passado."
+          },
+          {
+            "pergunta": "Quando escolher pesquisa qualitativa em vez de um formulário quantitativo (Google Forms)?",
+            "dicaResposta": "Quando você ainda não sabe quais problemas existem ou quer entender o contexto e o porquê; formulários quantitativos funcionam melhor depois, para medir a frequência de hipóteses já claras."
+          },
+          {
+            "pergunta": "Por que separar 'o que o usuário disse/fez' da 'sua interpretação' nas anotações?",
+            "dicaResposta": "Para permitir que o time (PMs, devs, stakeholders) confira a evidência bruta e evite que o seu viés de confirmação distorça a conclusão."
+          }
+        ],
+        "desafioPratico": "Grave um áudio ou simule 5 minutos de entrevista pedindo a alguém para narrar a última compra online que desistiu de finalizar — sem interromper nem sugerir motivos."
+      },
+      "entregavelPortfolio": "Relatório enxuto de UX Research (plano + roteiro + achados anonimizados + decisões tomadas) pronto para compor um case real de portfólio."
+    },
+    {
+      "id": "B6",
+      "trackId": "B",
+      "ordemNaTrilha": 6,
+      "titulo": "Testes de Usabilidade, Heurísticas e QA da Experiência",
+      "duracaoDias": 2,
+      "prerequisitos": ["B5"],
+      "vagas": [5, 6],
+      "statusConteudo": "completo",
+      "porQueCurto": "Observar 5 pessoas tentando usar seu protótipo revela em 1 tarde os maiores tropeços que você não enxerga mais.",
+      "porQue": "Quem desenhou ou programou uma tela sofre da 'maldição do conhecimento': tudo parece óbvio para você. Testes de usabilidade (observar usuários reais realizando tarefas sem receber ajuda) e avaliação pelas 10 Heurísticas de Nielsen expõem falhas antes do lançamento. Além disso, QA da Experiência (revisar a implementação em homologação conferindo microcópia, estados de erro, alinhamento e responsividade) garante que a qualidade do protótipo chegue intacta à produção. Exigido pelas vagas 5 e 6.",
+      "missaoPratica": {
+        "tempoMin": 15,
+        "passo": "Abra uma tela de um projeto seu e faça uma varredura rápida usando 3 Heurísticas de Nielsen: (1) Visibilidade do status do sistema (o usuário sabe quando algo salvou/carregou?), (2) Prevenção de erros, (3) Consistência e padrões. Liste 3 melhorias imediatas.",
+        "microPasso5Min": "Peça para 1 pessoa perto de você abrir seu site no celular e cumprir 1 tarefa simples sem você falar nada nem apontar a tela. Observe onde o dedo hesita."
+      },
+      "aprendaFazendo": {
+        "titulo": "Rodada de Teste de Usabilidade (3–5 Usuários) + Checklist de QA de UX",
+        "objetivo": "Aplicar 3 tarefas realistas em um protótipo Figma ou site publicado com 3 a 5 pessoas (usando protocolo Think-Aloud), classificar os problemas por severidade e executar um QA de UX em uma entrega implementada.",
+        "criteriosPronto": [
+          "Roteiro com 3 tarefas realistas (cenário + objetivo, sem dar pistas de qual botão clicar)",
+          "Tabela de resultados: Taxa de conclusão, tempo/hesitações e classificação de severidade (crítico, médio, cosmético)",
+          "Pelo menos 3 correções aplicadas no protótipo/código com comparativo antes vs. depois",
+          "Checklist reutilizável de QA de UX (microcópia, estados vazios/erro, alinhamento, mobile, teclado)"
+        ]
+      },
+      "materiais": [
+        {
+          "titulo": "Nielsen Norman Group — Usability Testing 101",
+          "tipo": "artigo",
+          "idioma": "EN",
+          "tempoMin": 20,
+          "oQueVoceGanha": "Explica passo a passo como conduzir testes moderados e não-moderados sem induzir o participante.",
+          "url": "https://www.nngroup.com/articles/usability-testing-101/",
+          "verificadoEm": "2026-12-04"
+        },
+        {
+          "titulo": "Nielsen Norman Group — 10 Usability Heuristics for UI Design",
+          "tipo": "guia",
+          "idioma": "EN",
+          "tempoMin": 25,
+          "oQueVoceGanha": "O vocabulário técnico universal para defender melhorias de interface com argumentos sólidos.",
+          "url": "https://www.nngroup.com/articles/ten-usability-heuristics/",
+          "verificadoEm": "2026-12-04"
+        },
+        {
+          "titulo": "Vídeo: Como Fazer Teste de Usabilidade na Prática (5 Usuários)",
+          "tipo": "video",
+          "idioma": "PT",
+          "tempoMin": 20,
+          "oQueVoceGanha": "Mostra a condução real de uma sessão e como reportar problemas sem parecer crítica pessoal ao dev.",
+          "verificarLink": true,
+          "termoBusca": "como fazer teste de usabilidade na pratica heuristicas de nielsen youtube portugues"
+        }
+      ],
+      "mapaMental": {
+        "mermaid": "flowchart LR\n  U[\"Usabilidade & QA de UX\"] --> H[\"10 Heurísticas de Nielsen\"]\n  U --> T[\"Teste de Usabilidade\"]\n  U --> Q[\"QA da Experiência\"]\n  H --> H1[\"Inspeção rápida antes de testar\"]\n  T --> T1[\"3-5 usuários + tarefas sem pistas\"]\n  T --> T2[\"Observar o que fazem > o que dizem\"]\n  Q --> Q1[\"Revisão pós-código antes de ir ao ar\"]\n  Q --> Q2[\"Priorizar por severidade\"]",
+        "resumoAcessivel": [
+          "10 Heurísticas de Nielsen: inspeção barata para eliminar problemas óbvios antes de chamar usuários.",
+          "Teste de usabilidade: 3 a 5 usuários executando tarefas reais sem dicas do facilitador; focar no comportamento observado.",
+          "QA da experiência: validar a versão codada antes do deploy (alinhamentos, responsividade, erros e clareza)."
+        ]
+      },
+      "testeRapido": {
+        "perguntas": [
+          {
+            "pergunta": "Durante um teste de usabilidade, o participante pergunta 'eu devo clicar aqui?'. O que você deve responder e por quê?",
+            "dicaResposta": "Responda de forma neutra como 'O que você esperaria que acontecesse se clicasse aí?' — dar a resposta esconde justamente a falha de clareza da interface."
+          },
+          {
+            "pergunta": "Por que a avaliação heurística NÃO substitui totalmente o teste com usuários reais?",
+            "dicaResposta": "Porque heurísticas capturam problemas conhecidos de interface, mas não revelam se o vocabulário, fluxo e valor fazem sentido para o contexto real do público-alvo."
+          },
+          {
+            "pergunta": "Como priorizar 12 problemas encontrados em um teste de usabilidade quando o time só tem tempo para corrigir 3?",
+            "dicaResposta": "Cruze severidade (impede de completar a tarefa?) × frequência (quantos usuários travaram?) × esforço de correção."
+          }
+        ],
+        "desafioPratico": "Escolha 1 tela de um site público (ex.: compra de passagem ou agendamento), identifique 3 violações explícitas das 10 Heurísticas de Nielsen e nomeie cada heurística."
+      },
+      "entregavelPortfolio": "Relatório de teste de usabilidade + avaliação heurística com evidências de correção antes/depois."
+    },
+    {
+      "id": "B7",
+      "trackId": "B",
+      "ordemNaTrilha": 7,
+      "titulo": "Microinterações, Motion UI e Portfólio de Cases com Processo e Resultados",
+      "duracaoDias": 2,
+      "prerequisitos": ["B3", "B6"],
+      "vagas": [1, 5, 6],
+      "statusConteudo": "completo",
+      "porQueCurto": "Animação boa comunica causa e efeito sem distrair; portfólio bom conta o problema, a decisão e o resultado — não só telas bonitas.",
+      "porQue": "Motion UI não existe para 'enfeitar' com saltos lentos que irritam no uso diário: ele serve para orientar a atenção, confirmar ações (feedback tátil/visual) e suavizar mudanças de contexto (150–250ms), sempre respeitando `prefers-reduced-motion`. E na hora de mostrar seu trabalho nas vagas 1, 5 e 6, recrutadores rejeitam galerias só com mockups bonitos: eles querem ver o problema, o processo, os trade-offs difíceis que você resolveu e o impacto mensurável.",
+      "missaoPratica": {
+        "tempoMin": 15,
+        "passo": "Adicione em um componente interativo (ex.: checkbox ou accordion) uma micro-transição de 150ms com `ease-out` usando apenas `transform` e `opacity` (GPU-friendly) e envolva o comportamento em `@media (prefers-reduced-motion: reduce)`.",
+        "microPasso5Min": "Escreva o esqueleto em 5 tópicos de 1 case do seu portfólio: (1) Contexto e problema, (2) O que descobri pesquisando/medindo, (3) A decisão mais difícil e o trade-off, (4) Solução (antes/depois), (5) Resultado ou aprendizado."
+      },
+      "aprendaFazendo": {
+        "titulo": "1 Case Completo de Portfólio + Biblioteca de 3 Microinterações Acessíveis",
+        "objetivo": "Publicar 1 estudo de caso completo unindo pesquisa, decisões de UI/código e resultados, acompanhado de 3 microinterações funcionais em código (ex.: feedback de salvamento, transição de aba, estado de loading sem jank) respeitando movimento reduzido.",
+        "criteriosPronto": [
+          "3 microinterações animando apenas propriedades performáticas (`transform`, `opacity`) em 120–250ms",
+          "Suporte verificado a `prefers-reduced-motion: reduce` (testado no DevTools → Rendering)",
+          "Case de portfólio escrito com clareza estruturada (Problema → Processo → Trade-offs → Solução → Resultado) legível em até 4 minutos",
+          "Link público acessível no celular e no desktop"
+        ]
+      },
+      "materiais": [
+        {
+          "titulo": "Material Design 3 — Motion Overview (Princípios e Duração)",
+          "tipo": "guia",
+          "idioma": "EN",
+          "tempoMin": 20,
+          "oQueVoceGanha": "Regras claras de timing, easing e propósito funcional de animações em produtos digitais.",
+          "url": "https://m3.material.io/styles/motion/overview",
+          "verificadoEm": "2026-12-04"
+        },
+        {
+          "titulo": "MDN — @media (prefers-reduced-motion)",
+          "tipo": "doc",
+          "idioma": "EN",
+          "tempoMin": 10,
+          "oQueVoceGanha": "Como garantir que suas animações não causem desconforto vestibular ou distração para quem prefere movimento reduzido.",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-motion",
+          "verificadoEm": "2026-12-04"
+        },
+        {
+          "titulo": "Vídeo: Como Montar um Case de Portfólio UX/UI que Mostra Processo",
+          "tipo": "video",
+          "idioma": "PT",
+          "tempoMin": 25,
+          "oQueVoceGanha": "Estrutura prática de storytelling para evitar portfólio raso e destacar seu diferencial técnico + UX.",
+          "verificarLink": true,
+          "termoBusca": "como montar case de portfolio UX UI mostrando processo e resultados youtube portugues"
+        }
+      ],
+      "mapaMental": {
+        "mermaid": "flowchart LR\n  M[\"Motion UI & Portfólio\"] --> MO[\"Motion Funcional\"]\n  M --> AC[\"Acessibilidade & Perf\"]\n  M --> PF[\"Case de Portfólio\"]\n  MO --> MO1[\"Feedback + Continuidade (150-250ms)\"]\n  AC --> AC1[\"Só transform/opacity (60fps)\"]\n  AC --> AC2[\"prefers-reduced-motion obrigatório\"]\n  PF --> PF1[\"Problema → Evidência → Trade-off → Resultado\"]",
+        "resumoAcessivel": [
+          "Motion funcional: comunicar feedback e continuidade espacial em durações curtas (150–250ms).",
+          "Acessibilidade e performance: animar apenas transform e opacity para evitar jank e sempre respeitar prefers-reduced-motion.",
+          "Case de portfólio: contar problema, evidências de pesquisa/dados, decisão mais difícil e impacto real."
+        ]
+      },
+      "testeRapido": {
+        "perguntas": [
+          {
+            "pergunta": "Por que animar `transform` e `opacity` evita travadas (jank), enquanto animar `height`, `top` ou `margin` costuma engasgar?",
+            "dicaResposta": "`height`, `top` e `margin` disparam recálculo de Layout a cada frame; `transform` e `opacity` rodam na camada de composição (GPU) mantendo 60fps."
+          },
+          {
+            "pergunta": "Quando você NÃO deve animar um elemento de interface?",
+            "dicaResposta": "Em ações repetitivas de alta frequência (ex.: digitação, troca rápida de célula em tabela) ou quando a animação atrasa o usuário de clicar no próximo passo."
+          },
+          {
+            "pergunta": "O que transforma um portfólio de 'galeria de telas' em um portfólio de nível pleno/sênior?",
+            "dicaResposta": "Mostrar o raciocínio: qual problema de negócio/usuário existia, que alternativas foram descartadas, como a decisão foi validada e qual resultado (ou aprendizado honesto) gerou."
+          }
+        ],
+        "desafioPratico": "Ative 'Emulate CSS media feature prefers-reduced-motion: reduce' no DevTools e teste uma página sua verificando se todas as animações ficam instantâneas."
+      },
+      "entregavelPortfolio": "Seu primeiro Case Study completo publicado (com link vivo do produto + história do processo e trade-offs)."
+    }
+  ]
+}
