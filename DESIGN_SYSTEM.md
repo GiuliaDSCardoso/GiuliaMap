@@ -1,32 +1,25 @@
-# Mini Design System — "Ateliê de Estudo" (GiuliaMap)
+# Mini Design System — "Jardim de Estudos" (GiuliaMap)
 
-Identidade visual pensada especificamente para **clareza cognitiva e TDAH**: superfícies calmas de papel quente, um foco principal por tela, hierarquia explícita e contraste acessível (WCAG AA).
+Identidade visual cozy e calma inspirada em santuários digitais (papel creme, verde-pinho acolhedor, coral-terracota vibrante apenas na ação principal), projetada para **uso intuitivo sem instruções** e **foco com TDAH**.
 
-## 1. Paleta de Cores (Tokens CSS)
+## 1. Paleta de Cores (Tokens CSS — WCAG AA)
 
-| Papel | Modo Claro | Modo Escuro | Uso |
+| Papel | Modo Claro | Modo Noturno | Uso |
 |---|---|---|---|
-| Fundo da página (`--bg-page`) | `#FAF8F5` | `#141311` | Fundo principal (papel quente / carvão quente) |
-| Superfície (`--bg-surface`) | `#FFFFFF` | `#1D1B18` | Cartões de missão, módulos e controles |
-| Superfície sutil (`--bg-subtle`) | `#F3EFE8` | `#26231F` | Blocos de destaque, caixas de código, pílulas |
-| Borda sutil (`--border-subtle`) | `#E6DFD3` | `#312D27` | Separação leve sem ruído visual |
-| Texto primário (`--text-primary`) | `#1C1917` | `#F4F1EB` | Títulos e leitura principal (contraste > 13:1) |
-| Texto secundário (`--text-secondary`) | `#57534E` | `#B8B2A7` | Subtítulos, metadados e explicações (contraste > 7:1) |
-| Acento Primário — Terracota (`--accent-primary`) | `#B84A22` | `#EB7E52` | Foco de hoje, CTA principal, timer ativo |
-| Acento Progresso — Verde Sálvia (`--accent-sage`) | `#246350` | `#62BC9E` | Tarefas concluídas, barras de progresso, conquistas gentis |
-| Acento Revisão — Azul Ardósia (`--accent-slate`) | `#24527A` | `#7BB2E3` | Revisões espaçadas (D+1/3/7/21), tags informativas |
-| Acento Calma — Ocre (`--accent-ochre`) | `#8C5A0B` | `#E4B158` | Modo "Estou travada(o)" (passo de 5 min) e semanas de recuperação |
+| Fundo da página (`--bg-page`) | `#F5F2E9` | `#141816` | Papel creme / noite de floresta calma |
+| Superfície (`--bg-surface`) | `#FFFDF8` | `#1D2320` | Cartões principais de missão e conteúdo |
+| Menu lateral (`--sidebar-bg`) | `#2B3F33` | `#0F1311` | Sidebar fixa (tablet/desktop) com item ativo em creme |
+| Ação principal única (`--accent-primary`) | `#C84B31` | `#EE7B62` | **Único botão grande e colorido por tela** |
+| Progresso / Concluído (`--accent-sage`) | `#246349` | `#6AC49F` | Barras de progresso, tarefas feitas, conquistas |
+| Revisão / Info (`--accent-slate`) | `#26596B` | `#7FB7C9` | Revisões espaçadas e tags de idioma |
+| Calma / 5 minutos (`--accent-ochre`) | `#8C5A0B` | `#E7B55C` | Modo "Estou travada(o)" e avisos suaves |
 
-## 2. Tipografia
+## 2. Regras de Usabilidade (Seção 8 — Zero Explicação)
 
-- **Display / Títulos:** `Plus Jakarta Sans` (600–800, tracking `-0.02em`)
-- **Corpo / Leitura:** `Inter` (400–600, `line-height: 1.6`, largura máxima de leitura ~68ch)
-- **Dados, Código e Tags de Vaga:** `JetBrains Mono` (400–600)
-
-## 3. Princípios de Interface e Acessibilidade
-
-1. **Um foco por tela:** A tela inicial "Hoje" apresenta apenas 1 missão principal + 1 opcional, evitando sobrecarga de listas.
-2. **Alvos táteis generosos:** Todos os botões, abas e checkboxes respeitam altura mínima de `44px` no mobile.
-3. **Sem punição:** Nenhuma barra vermelha de "atrasado". Reorganizar o plano recalcula datas com tranquilidade.
-4. **Movimento discreto:** `prefers-reduced-motion: reduce` zera transições e animações automaticamente.
-5. **Teclado e leitor de tela:** Foco visível em Terracota (`:focus-visible`), landmarks semânticos (`header`, `nav`, `main`), e alternativa em texto estruturado para os mapas mentais Mermaid.
+1. **Uma ação principal por tela:** Botão `.btn-primary` (coral, `min-height: 48px`) usado apenas na ação principal da tela.
+2. **Menu fixo de 5 itens na mesma ordem:** `Hoje`, `Trilhas`, `Foco`, `Conquistas`, `Eu` — barra inferior fixa no celular e menu lateral esquerdo no tablet/computador.
+3. **Ícone sempre com texto curto:** Nenhum ícone solitário ou misterioso em nenhuma tela.
+4. **Orientação contínua:** Toda tela mostra onde você está e o próximo passo, sempre com botão explícito de voltar.
+5. **Salvamento automático + Desfazer:** Tudo salva sozinho com aviso instantâneo de **Desfazer** caso clique sem querer.
+6. **Tour de 3 telas na 1ª visita** (com botão "Pular tour") + estados vazios acolhedores + dicas contextuais que não se repetem.
+7. **Regra dos 2 toques no celular:** Achar a missão de hoje, iniciar o Pomodoro, marcar tarefa como feita, ativar modo noturno e ver o progresso de uma trilha levam no máximo 2 toques.

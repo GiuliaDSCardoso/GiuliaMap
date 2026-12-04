@@ -85,13 +85,16 @@ export interface ScheduleConfig {
   weekdayHours: number // default 2
   weekendHours: number // default 4
   includeOptionalTrackF: boolean
-  replanAnchorDate?: string // YYYY-MM-DD when user clicks "Reorganizar a partir de hoje"
+  replanAnchorDate?: string // YYYY-MM-DD
 }
 
 export interface ProgressState {
   completedModules: string[]
-  completedSubtasks: Record<string, string[]> // moduleId -> list of subtask keys
-  learningNotes: Record<string, string> // moduleId -> "O que descobri e por quê"
-  activeDates: string[] // YYYY-MM-DD dates when user completed any step (gentle streak)
+  completedSubtasks: Record<string, string[]>
+  learningNotes: Record<string, string>
+  activeDates: string[]
+  pomodoroCount: number
+  tourSeen: boolean
+  dismissedTips: string[]
   scheduleConfig: ScheduleConfig
 }

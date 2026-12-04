@@ -11,18 +11,28 @@ import {
   PenLine,
   Search,
   Sparkles,
+  Timer,
 } from 'lucide-react'
 import { useState } from 'react'
-import { JOBS_BY_ID, MODULES_BY_ID, RECOMMENDED_CORE_ORDER, OPTIONAL_ORDER } from '../content/tracks'
+import {
+  JOBS_BY_ID,
+  MODULES_BY_ID,
+  OPTIONAL_ORDER,
+  RECOMMENDED_CORE_ORDER,
+  TRACKS,
+} from '../content/tracks'
 import type { ProgressState, RoadmapModule } from '../content/types'
 import { MermaidDiagram } from './MermaidDiagram'
+import { NextStepBanner } from './NextStepBanner'
 
 interface ModuleDetailViewProps {
   module: RoadmapModule
+  backLabel: string
   progress: ProgressState
   isDark: boolean
   onBack: () => void
   onOpenModule: (moduleId: string) => void
+  onGoFocus: (startBreak?: boolean) => void
   onToggleModuleComplete: (moduleId: string) => void
   onToggleSubtask: (moduleId: string, subtaskKey: string) => void
   onUpdateLearningNote: (moduleId: string, text: string) => void
@@ -30,69 +40,90 @@ interface ModuleDetailViewProps {
 
 export function ModuleDetailView({
   module,
+  backLabel,
   progress,
   isDark,
   onBack,
   onOpenModule,
+  onGoFocus,
   onToggleModuleComplete,
   onToggleSubtask,
   onUpdateLearningNote,
 }: ModuleDetailViewProps) {
   const [showMicroStep, setShowMicroStep] = useState(false)
   const [openHints, setOpenHints] = useState<Record<number, boolean>>({})
+  const [justCompleted, setJustCompleted] = useState(false)
 
   const isDone = progress.completedModules.includes(module.id)
   const subtasks = progress.completedSubtasks[module.id] ?? []
   const isSubtaskDone = (key: string) => subtasks.includes(key)
   const note = progress.learningNotes[module.id] ?? ''
 
+  const track = TRACKS.find((t) => t.id === module.trackId)
+  const trackTotal = track?.modules.length ?? 1
+  const nextInTrack = track?.modules.find((m) => m.ordemNaTrilha === module.ordemNaTrilha + 1)
+
   const fullOrder = [...RECOMMENDED_CORE_ORDER, ...OPTIONAL_ORDER]
   const currentIdx = fullOrder.indexOf(module.id)
   const prevId = currentIdx > 0 ? fullOrder[currentIdx - 1] : undefined
-  const nextId = currentIdx >= 0 && currentIdx < fullOrder.length - 1 ? fullOrder[currentIdx + 1] : undefined
+  const nextId =
+    currentIdx >= 0 && currentIdx < fullOrder.length - 1 ? fullOrder[currentIdx + 1] : undefined
+  const nextModule = nextId ? MODULES_BY_ID[nextId] : undefined
 
-  const toggleHint = (idx: number) =>
-    setOpenHints((prev) => ({ ...prev, [idx]: !prev[idx] }))
+  const handleCompleteClick = () => {
+    const wasDone = isDone
+    onToggleModuleComplete(module.id)
+    setJustCompleted(!wasDone)
+  }
 
   return (
     <article className="max-w-3xl mx-auto flex flex-col gap-6 pb-8">
-      {/* Top breadcrumb & complete button */}
+      {/* Always-visible Back + Position bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <button type="button" onClick={onBack} className="btn-ghost -ml-2 text-sm">
+        <button type="button" onClick={onBack} className="btn-secondary text-sm">
           <ArrowLeft className="w-4 h-4" />
-          <span>Voltar</span>
+          <span>{backLabel}</span>
         </button>
 
         <button
           type="button"
-          onClick={() => onToggleModuleComplete(module.id)}
-          className={isDone ? 'btn-secondary text-[var(--accent-sage)] border-[var(--accent-sage)]' : 'btn-primary'}
+          onClick={() => onGoFocus(false)}
+          className="btn-secondary text-sm"
         >
-          {isDone ? <CheckCircle2 className="w-4 h-4" /> : <Circle className="w-4 h-4" />}
-          <span>{isDone ? 'Módulo concluído' : 'Marcar módulo como concluído'}</span>
+          <Timer className="w-4 h-4 text-[var(--accent-primary)]" />
+          <span>Iniciar Pomodoro</span>
         </button>
       </div>
 
-      {/* Header */}
+      {/* Header showing EXACTLY where you are & what's next */}
       <header className="card p-5 sm:p-6 flex flex-col gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]">
-            {module.id} · TRILHA {module.trackId}
+        <p className="font-mono text-xs font-semibold text-[var(--accent-primary)]">
+          Trilha {module.trackId} · Módulo {module.ordemNaTrilha} de {trackTotal}
+          {nextInTrack
+            ? ` · próximo: ${nextInTrack.id} (${nextInTrack.titulo.slice(0, 30)}…)`
+            : ' · último módulo da trilha'}
+        </p>
+
+        <h1 className="text-2xl sm:text-3xl font-bold">{module.titulo}</h1>
+
+        <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[var(--text-secondary)]">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[var(--bg-subtle)]">
+            <Clock className="w-3.5 h-3.5" />
+            <span>
+              {module.duracaoDias} {module.duracaoDias === 1 ? 'dia' : 'dias'}
+            </span>
           </span>
-          <span className="inline-flex items-center gap-1 font-mono text-xs text-[var(--text-secondary)]">
-            <Clock className="w-3.5 h-3.5" /> {module.duracaoDias}{' '}
-            {module.duracaoDias === 1 ? 'dia' : 'dias'}
-          </span>
+
           {module.prerequisitos.length > 0 && (
-            <span className="font-mono text-xs text-[var(--text-muted)]">
-              · Pré-requisitos:{' '}
+            <span className="px-2.5 py-1 rounded-md bg-[var(--bg-subtle)]">
+              Antes deste:{' '}
               {module.prerequisitos.map((pre, i) => (
                 <span key={pre}>
                   {i > 0 && ', '}
                   <button
                     type="button"
                     onClick={() => onOpenModule(pre)}
-                    className="underline hover:text-[var(--accent-primary)] cursor-pointer"
+                    className="underline font-bold hover:text-[var(--accent-primary)] cursor-pointer"
                   >
                     {pre}
                   </button>
@@ -102,14 +133,12 @@ export function ModuleDetailView({
           )}
         </div>
 
-        <h1 className="text-2xl sm:text-3xl font-bold">{module.titulo}</h1>
-
         <div className="flex flex-wrap items-center gap-1.5 pt-1">
           <span className="text-xs text-[var(--text-muted)] mr-1">Destrava vagas:</span>
           {module.vagas.map((vId) => (
             <span
               key={vId}
-              className="font-mono text-xs px-2 py-0.5 rounded bg-[var(--bg-subtle)] text-[var(--text-secondary)] border border-[var(--border-subtle)]"
+              className="font-mono text-xs px-2 py-0.5 rounded-md bg-[var(--bg-subtle)] text-[var(--text-secondary)] border border-[var(--border-subtle)]"
               title={JOBS_BY_ID[vId]?.titulo}
             >
               V{vId} · {JOBS_BY_ID[vId]?.empresa.split(' ')[0]}
@@ -119,12 +148,26 @@ export function ModuleDetailView({
 
         {module.statusConteudo === 'planejado_etapa2' && (
           <div className="rounded-xl p-3.5 bg-[var(--accent-ochre-soft)] text-[var(--accent-ochre)] text-xs sm:text-sm">
-            Este módulo já está no seu cronograma de 12 meses e terá materiais curados completos,
-            mini-projeto detalhado e teste rápido expandido na <strong>Etapa 2</strong>. Você já pode
-            fazer a missão prática e salvar seu registro!
+            Este módulo terá materiais completos, mini-projeto detalhado e teste expandido na{' '}
+            <strong>Etapa 2</strong>. Você já pode fazer a missão prática e salvar suas anotações!
           </div>
         )}
       </header>
+
+      {/* Post-completion guidance banner */}
+      {justCompleted && isDone && (
+        <NextStepBanner
+          completedLabel={`o módulo ${module.id}`}
+          nextModuleId={nextModule?.id}
+          nextModuleTitle={nextModule?.titulo}
+          onGoNext={nextModule ? () => onOpenModule(nextModule.id) : undefined}
+          onTakeBreak={() => onGoFocus(true)}
+          onUndo={() => {
+            onToggleModuleComplete(module.id)
+            setJustCompleted(false)
+          }}
+        />
+      )}
 
       {/* 1. POR QUÊ? */}
       <section className="card p-5 sm:p-6 flex flex-col gap-2.5" aria-labelledby="sec-porque">
@@ -140,7 +183,10 @@ export function ModuleDetailView({
       </section>
 
       {/* 2. MISSÃO PRÁTICA */}
-      <section className="card p-5 sm:p-6 flex flex-col gap-4 border-l-4 border-l-[var(--accent-primary)]" aria-labelledby="sec-missao">
+      <section
+        className="card p-5 sm:p-6 flex flex-col gap-4 border-l-4 border-l-[var(--accent-primary)]"
+        aria-labelledby="sec-missao"
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span className="font-mono text-xs uppercase tracking-wider text-[var(--accent-primary)]">
@@ -154,15 +200,15 @@ export function ModuleDetailView({
           <button
             type="button"
             onClick={() => onToggleSubtask(module.id, 'missao')}
-            className="btn-secondary text-xs"
+            className={isSubtaskDone('missao') ? 'btn-sage text-xs sm:text-sm' : 'btn-secondary text-xs sm:text-sm'}
             aria-pressed={isSubtaskDone('missao')}
           >
             {isSubtaskDone('missao') ? (
-              <CheckCircle2 className="w-4 h-4 text-[var(--accent-sage)]" />
+              <CheckCircle2 className="w-4 h-4" />
             ) : (
               <Circle className="w-4 h-4 text-[var(--text-muted)]" />
             )}
-            <span>{isSubtaskDone('missao') ? 'Missão feita' : 'Marcar missão'}</span>
+            <span>{isSubtaskDone('missao') ? 'Missão feita' : 'Marcar como feita'}</span>
           </button>
         </div>
 
@@ -174,19 +220,19 @@ export function ModuleDetailView({
           <button
             type="button"
             onClick={() => setShowMicroStep((v) => !v)}
-            className="btn-ghost text-xs text-[var(--accent-ochre)] -ml-2"
+            className="btn-secondary text-xs sm:text-sm"
             aria-expanded={showMicroStep}
           >
-            <HeartHandshake className="w-4 h-4" />
+            <HeartHandshake className="w-4 h-4 text-[var(--accent-ochre)]" />
             <span>
-              {showMicroStep ? 'Esconder versão de 5 min' : 'Estou travada(o) — mostrar passo de 5 min'}
+              {showMicroStep ? 'Esconder passo de 5 min' : 'Estou travada(o) — ver passo de 5 min'}
             </span>
           </button>
 
           {showMicroStep && (
-            <div className="mt-2 rounded-xl p-4 bg-[var(--accent-ochre-soft)] border border-[var(--accent-ochre)]/30 text-sm text-[var(--text-primary)]">
+            <div className="mt-3 rounded-xl p-4 bg-[var(--accent-ochre-soft)] border border-[var(--accent-ochre)]/30 text-sm text-[var(--text-primary)]">
               <strong className="font-mono text-xs uppercase text-[var(--accent-ochre)] block mb-1">
-                Micro-passo de 5 minutos
+                Versão de 5 minutos
               </strong>
               {module.missaoPratica.microPasso5Min}
             </div>
@@ -210,7 +256,7 @@ export function ModuleDetailView({
 
         <div className="flex flex-col gap-2">
           <p className="text-xs font-mono uppercase tracking-wider text-[var(--text-muted)]">
-            Critérios de pronto
+            Critérios de pronto (salva sozinho ao marcar)
           </p>
           {module.aprendaFazendo.criteriosPronto.map((crit, idx) => {
             const key = `criterio-${idx}`
@@ -218,9 +264,9 @@ export function ModuleDetailView({
             return (
               <label
                 key={key}
-                className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-colors ${
+                className={`flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition-colors ${
                   checked
-                    ? 'bg-[var(--accent-sage-soft)]/50 border-[var(--accent-sage)]/30'
+                    ? 'bg-[var(--accent-sage-soft)]/50 border-[var(--accent-sage)]/35'
                     : 'bg-[var(--bg-subtle)]/60 border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
                 }`}
               >
@@ -248,13 +294,13 @@ export function ModuleDetailView({
             04 · Material curado (PT-BR & EN)
           </span>
           <h2 id="sec-materiais" className="text-lg sm:text-xl font-bold mt-0.5">
-            Consulte sob demanda enquanto constrói
+            Consulte só quando precisar durante a prática
           </h2>
         </div>
 
         {module.materiais.length === 0 ? (
-          <p className="text-sm text-[var(--text-secondary)]">
-            Links verificados deste módulo serão adicionados na Etapa 2.
+          <p className="text-sm text-[var(--text-secondary)] card-subtle p-4">
+            Links verificados deste módulo serão liberados na Etapa 2.
           </p>
         ) : (
           <ul className="flex flex-col gap-3">
@@ -269,31 +315,29 @@ export function ModuleDetailView({
                   key={idx}
                   className="rounded-xl border border-[var(--border-subtle)] p-4 bg-[var(--bg-elevated)] flex flex-col gap-2"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-[var(--accent-slate-soft)] text-[var(--accent-slate)]">
-                        {mat.idioma}
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-[var(--accent-slate-soft)] text-[var(--accent-slate)]">
+                      {mat.idioma}
+                    </span>
+                    <span className="font-mono text-[11px] uppercase px-2 py-0.5 rounded bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
+                      {mat.tipo}
+                    </span>
+                    <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                      ~{mat.tempoMin} min
+                    </span>
+                    {mat.verificadoEm && (
+                      <span className="font-mono text-[10px] text-[var(--accent-sage)]">
+                        · Verificado em {mat.verificadoEm}
                       </span>
-                      <span className="font-mono text-[11px] uppercase px-2 py-0.5 rounded bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
-                        {mat.tipo}
+                    )}
+                    {mat.verificarLink && (
+                      <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--accent-ochre-soft)] text-[var(--accent-ochre)]">
+                        Verificar link (busca sugerida)
                       </span>
-                      <span className="font-mono text-[11px] text-[var(--text-muted)]">
-                        ~{mat.tempoMin} min
-                      </span>
-                      {mat.verificadoEm && (
-                        <span className="font-mono text-[10px] text-[var(--accent-sage)]">
-                          · Verificado em {mat.verificadoEm}
-                        </span>
-                      )}
-                      {mat.verificarLink && (
-                        <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--accent-ochre-soft)] text-[var(--accent-ochre)]">
-                          Verificar link (busca sugerida)
-                        </span>
-                      )}
-                    </div>
+                    )}
                   </div>
 
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                     <div>
                       <p className="text-sm sm:text-base font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
                         <BookOpen className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
@@ -314,11 +358,11 @@ export function ModuleDetailView({
                         {mat.verificarLink ? (
                           <>
                             <Search className="w-3.5 h-3.5" />
-                            <span>Buscar</span>
+                            <span>Buscar vídeo</span>
                           </>
                         ) : (
                           <>
-                            <span>Abrir</span>
+                            <span>Abrir material</span>
                             <ExternalLink className="w-3.5 h-3.5" />
                           </>
                         )}
@@ -339,7 +383,7 @@ export function ModuleDetailView({
             05 · Mapa mental
           </span>
           <h2 id="sec-mapa" className="text-lg sm:text-xl font-bold mt-0.5">
-            Visão de pássaro para revisar em 30 segundos
+            Visão rápida para revisar em 30 segundos
           </h2>
         </div>
 
@@ -374,11 +418,11 @@ export function ModuleDetailView({
                 </p>
                 <button
                   type="button"
-                  onClick={() => toggleHint(idx)}
-                  className="text-xs font-medium text-[var(--accent-primary)] hover:underline self-start ml-6 cursor-pointer min-h-[32px]"
+                  onClick={() => setOpenHints((prev) => ({ ...prev, [idx]: !prev[idx] }))}
+                  className="btn-ghost text-xs self-start ml-4 py-1 min-h-[36px] text-[var(--accent-primary)]"
                   aria-expanded={Boolean(openHints[idx])}
                 >
-                  {openHints[idx] ? 'Esconder referência' : 'Conferir ideia central'}
+                  <span>{openHints[idx] ? 'Esconder resposta guia' : 'Ver resposta guia'}</span>
                 </button>
                 {openHints[idx] && (
                   <p className="text-xs sm:text-sm text-[var(--text-secondary)] bg-[var(--bg-subtle)] rounded-lg p-3 ml-6">
@@ -431,61 +475,69 @@ export function ModuleDetailView({
               <span>O que descobri e por quê</span>
             </h2>
           </div>
-          {note.trim() && (
-            <span className="inline-flex items-center gap-1 text-xs font-mono text-[var(--accent-sage)]">
-              <Sparkles className="w-3.5 h-3.5" /> Salvo automaticamente
-            </span>
-          )}
+          <span className="inline-flex items-center gap-1 text-xs font-mono text-[var(--accent-sage)]">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>{note.trim() ? 'Salvo sozinho' : 'Salva sozinho ao digitar'}</span>
+          </span>
         </div>
 
-        <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-          Escreva em 3 a 5 linhas com suas próprias palavras. Na Etapa 3, estes registros alimentam
-          direto o seu gerador de esqueleto de artigos técnicos.
-        </p>
+        {!note.trim() && (
+          <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
+            Você ainda não escreveu nada aqui. Que tal anotar em 3 linhas o que descobriu hoje? Isso
+            vira rascunho de artigo técnico depois.
+          </p>
+        )}
 
         <textarea
           value={note}
           onChange={(e) => onUpdateLearningNote(module.id, e.target.value)}
           rows={5}
-          placeholder="Ex.: Descobri que usar união discriminada no TypeScript evitou um bug onde loading e erro apareciam juntos. Escolhi Zod na borda da API porque..."
+          placeholder="Ex.: Descobri que usar <button> nativo evitou vários bugs de teclado e deixou o código menor..."
           className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-3.5 text-sm sm:text-base text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-primary)]"
           aria-label="Registro de aprendizado do módulo"
         />
       </section>
 
-      {/* Bottom completion + prev/next navigation */}
-      <footer className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
-        <div className="flex items-center gap-2">
-          {prevId && MODULES_BY_ID[prevId] && (
-            <button
-              type="button"
-              onClick={() => onOpenModule(prevId)}
-              className="btn-secondary text-sm flex-1 sm:flex-none"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span>Anterior ({prevId})</span>
-            </button>
-          )}
-          {nextId && MODULES_BY_ID[nextId] && (
-            <button
-              type="button"
-              onClick={() => onOpenModule(nextId)}
-              className="btn-secondary text-sm flex-1 sm:flex-none"
-            >
-              <span>Próximo ({nextId})</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          )}
-        </div>
-
+      {/* Bottom ONE big colorful primary button + clear Back/Prev/Next */}
+      <footer className="card p-5 flex flex-col gap-4">
         <button
           type="button"
-          onClick={() => onToggleModuleComplete(module.id)}
-          className={isDone ? 'btn-secondary text-[var(--accent-sage)] border-[var(--accent-sage)]' : 'btn-primary'}
+          onClick={handleCompleteClick}
+          className={isDone ? 'btn-sage w-full text-base' : 'btn-primary w-full text-base'}
         >
-          {isDone ? <CheckCircle2 className="w-4 h-4" /> : <Circle className="w-4 h-4" />}
-          <span>{isDone ? 'Concluído!' : 'Concluir módulo'}</span>
+          {isDone ? <CheckCircle2 className="w-5 h-5" /> : <Circle className="w-5 h-5" />}
+          <span>{isDone ? 'Módulo concluído (clique para desfazer)' : 'Marcar módulo como feito'}</span>
         </button>
+
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <button type="button" onClick={onBack} className="btn-ghost text-sm">
+            <ArrowLeft className="w-4 h-4" />
+            <span>{backLabel}</span>
+          </button>
+
+          <div className="flex items-center gap-2">
+            {prevId && MODULES_BY_ID[prevId] && (
+              <button
+                type="button"
+                onClick={() => onOpenModule(prevId)}
+                className="btn-secondary text-xs sm:text-sm"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Anterior ({prevId})</span>
+              </button>
+            )}
+            {nextModule && (
+              <button
+                type="button"
+                onClick={() => onOpenModule(nextModule.id)}
+                className="btn-secondary text-xs sm:text-sm"
+              >
+                <span>Próximo ({nextModule.id})</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+        </div>
       </footer>
     </article>
   )

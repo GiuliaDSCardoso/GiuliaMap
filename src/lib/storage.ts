@@ -9,6 +9,9 @@ export function createDefaultProgress(): ProgressState {
     completedSubtasks: {},
     learningNotes: {},
     activeDates: [],
+    pomodoroCount: 0,
+    tourSeen: false,
+    dismissedTips: [],
     scheduleConfig: {
       startDate: getTodayISO(),
       weekdayHours: 2,
@@ -33,6 +36,9 @@ export function loadProgress(): ProgressState {
       learningNotes:
         parsed.learningNotes && typeof parsed.learningNotes === 'object' ? parsed.learningNotes : {},
       activeDates: Array.isArray(parsed.activeDates) ? parsed.activeDates : [],
+      pomodoroCount: typeof parsed.pomodoroCount === 'number' ? parsed.pomodoroCount : 0,
+      tourSeen: Boolean(parsed.tourSeen),
+      dismissedTips: Array.isArray(parsed.dismissedTips) ? parsed.dismissedTips : [],
       scheduleConfig: {
         ...defaults.scheduleConfig,
         ...(parsed.scheduleConfig ?? {}),
@@ -57,10 +63,6 @@ export function touchActiveToday(dates: string[]): string[] {
   return [...dates, today].sort()
 }
 
-/**
- * Gentle, non-punitive progress metric:
- * Counts how many distinct days the user took at least 1 step in the last 7 days + total active days.
- */
 export function getGentleActivityStats(activeDates: string[]): {
   daysLast7: number
   totalActiveDays: number
@@ -112,6 +114,9 @@ export function parseImportedProgress(jsonText: string): ProgressState {
     activeDates: Array.isArray(source.activeDates)
       ? source.activeDates.filter((x): x is string => typeof x === 'string')
       : [],
+    pomodoroCount: typeof source.pomodoroCount === 'number' ? source.pomodoroCount : 0,
+    tourSeen: typeof source.tourSeen === 'boolean' ? source.tourSeen : true,
+    dismissedTips: Array.isArray(source.dismissedTips) ? source.dismissedTips : [],
     scheduleConfig: {
       ...defaults.scheduleConfig,
       ...(source.scheduleConfig as Partial<ScheduleConfig> | undefined),

@@ -2,80 +2,137 @@ import {
   ArrowRight,
   CalendarSync,
   CheckCircle2,
+  Circle,
   Clock,
   HeartHandshake,
   Sparkles,
+  Timer,
+  X,
 } from 'lucide-react'
 import { useState } from 'react'
-import { ALL_MODULES, JOBS_BY_ID, MODULES_BY_ID } from '../content/tracks'
+import {
+  ALL_MODULES,
+  JOBS_BY_ID,
+  MODULES_BY_ID,
+  OPTIONAL_ORDER,
+  RECOMMENDED_CORE_ORDER,
+} from '../content/tracks'
 import type { ProgressState } from '../content/types'
 import { formatDateBR, type ScheduledDay } from '../lib/scheduler'
 import { getGentleActivityStats } from '../lib/storage'
-import { PomodoroTimer } from './PomodoroTimer'
+import { NextStepBanner } from './NextStepBanner'
 
 interface TodayViewProps {
   todayEntry: ScheduledDay
   progress: ProgressState
   onOpenModule: (moduleId: string) => void
+  onToggleModuleComplete: (moduleId: string) => void
+  onToggleMissionDone: (moduleId: string) => void
+  onGoFocus: (startBreak?: boolean) => void
   onReorganizeFromToday: () => void
-  onRecordFocusStep: () => void
+  onDismissTip: (tipId: string) => void
 }
 
 export function TodayView({
   todayEntry,
   progress,
   onOpenModule,
+  onToggleModuleComplete,
+  onToggleMissionDone,
+  onGoFocus,
   onReorganizeFromToday,
-  onRecordFocusStep,
+  onDismissTip,
 }: TodayViewProps) {
   const [stuckOpen, setStuckOpen] = useState(false)
-  const [replanFeedback, setReplanFeedback] = useState(false)
+  const [justCompletedId, setJustCompletedId] = useState<string | null>(null)
 
   const mainModule = todayEntry.mainTask.moduleId
     ? MODULES_BY_ID[todayEntry.mainTask.moduleId]
     : undefined
 
-  const isMainDone = mainModule ? progress.completedModules.includes(mainModule.id) : false
+  const fullOrder = [...RECOMMENDED_CORE_ORDER, ...OPTIONAL_ORDER]
+  const currentPos = mainModule ? fullOrder.indexOf(mainModule.id) : -1
+  const nextModuleId =
+    currentPos >= 0 && currentPos < fullOrder.length - 1 ? fullOrder[currentPos + 1] : undefined
+  const nextModule = nextModuleId ? MODULES_BY_ID[nextModuleId] : undefined
+
+  const isMainModuleDone = mainModule ? progress.completedModules.includes(mainModule.id) : false
+  const isMissionChecked = mainModule
+    ? (progress.completedSubtasks[mainModule.id] ?? []).includes('missao') || isMainModuleDone
+    : false
+
   const stats = getGentleActivityStats(progress.activeDates)
   const overallPct = Math.round((progress.completedModules.length / ALL_MODULES.length) * 100)
+  const showQuickTip = !progress.dismissedTips.includes('hoje-tip-1')
 
-  const handleReorganize = () => {
-    onReorganizeFromToday()
-    setReplanFeedback(true)
-    window.setTimeout(() => setReplanFeedback(false), 4000)
+  const handleMarkTodayDone = () => {
+    if (!mainModule) return
+    const wasDone = isMissionChecked
+    onToggleMissionDone(mainModule.id)
+    if (!wasDone) {
+      setJustCompletedId(mainModule.id)
+    } else {
+      setJustCompletedId(null)
+    }
   }
 
   return (
     <div className="max-w-2xl mx-auto flex flex-col gap-5">
-      {/* Header calm greeting & gentle streak */}
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-xs font-mono uppercase tracking-wider text-[var(--text-secondary)]">
-            Hoje · {formatDateBR(todayEntry.date)} · Semana {todayEntry.weekNumber}
-          </p>
-          <h1 className="text-2xl sm:text-3xl font-bold mt-1">
-            {todayEntry.isRecoveryWeek ? 'Semana de respiro' : 'Um foco só para hoje'}
+      {/* Cozy Sanctuary Banner Header with Position & Next */}
+      <section className="card overflow-hidden">
+        <div className="relative h-28 sm:h-32 bg-[var(--accent-sage-soft)]">
+          <img
+            src="/art/sanctuary-banner.jpg"
+            alt=""
+            className="w-full h-full object-cover object-bottom"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-surface)] via-[var(--bg-surface)]/30 to-transparent" />
+          <div className="absolute top-3 left-4 right-4 flex items-center justify-between gap-2">
+            <span className="font-mono text-xs font-semibold px-2.5 py-1 rounded-full bg-[var(--bg-surface)]/95 text-[var(--text-primary)]">
+              Hoje · {formatDateBR(todayEntry.date)}
+            </span>
+            <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold px-2.5 py-1 rounded-full bg-[var(--bg-surface)]/95 text-[var(--accent-sage)]">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>
+                {stats.daysLast7}d ativos · {overallPct}%
+              </span>
+            </span>
+          </div>
+        </div>
+
+        <div className="px-5 pb-5 pt-1 flex flex-col gap-1">
+          <h1 className="text-2xl sm:text-3xl font-bold">
+            {todayEntry.isRecoveryWeek ? 'Semana de respiro' : 'Oi, Giulia! Sua missão de hoje'}
           </h1>
+          <p className="text-xs sm:text-sm font-mono text-[var(--text-secondary)]">
+            {mainModule
+              ? `Passo ${currentPos + 1} de ${fullOrder.length}${nextModule ? ` · próximo: ${nextModule.id} — ${nextModule.titulo.split('(')[0].trim()}` : ''}`
+              : `Semana ${todayEntry.weekNumber} · Consolidação sem pressa`}
+          </p>
         </div>
+      </section>
 
-        <div
-          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-[var(--accent-sage-soft)] text-[var(--accent-sage)]"
-          title="Sem punição se você pular dias — cada passo conta"
-        >
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>
-            {stats.daysLast7} {stats.daysLast7 === 1 ? 'dia ativo' : 'dias ativos'} nesta semana ·{' '}
-            {overallPct}% geral
-          </span>
-        </div>
-      </div>
+      {/* Instant celebration & next-step prompt after marking done */}
+      {justCompletedId && mainModule && isMissionChecked && (
+        <NextStepBanner
+          completedLabel={`a missão prática de ${mainModule.id}`}
+          nextModuleId={nextModule?.id}
+          nextModuleTitle={nextModule?.titulo}
+          onGoNext={nextModule ? () => onOpenModule(nextModule.id) : undefined}
+          onTakeBreak={() => onGoFocus(true)}
+          onUndo={() => {
+            onToggleMissionDone(mainModule.id)
+            setJustCompletedId(null)
+          }}
+        />
+      )}
 
-      {/* Main focus card */}
-      <article className="card p-5 sm:p-6 flex flex-col gap-4 shadow-[0_1px_2px_rgba(28,25,23,0.04)]">
+      {/* Main focus card — ONE big colorful primary button */}
+      <article className="card p-5 sm:p-6 flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 flex-wrap">
             <span
-              className="text-xs font-mono font-semibold px-2.5 py-1 rounded-md"
+              className="text-xs font-mono font-semibold px-2.5 py-1 rounded-lg"
               style={{
                 backgroundColor:
                   todayEntry.mainTask.kind === 'study'
@@ -92,20 +149,23 @@ export function TodayView({
               }}
             >
               {todayEntry.mainTask.kind === 'study'
-                ? `FOCO PRINCIPAL${todayEntry.mainTask.dayPart ? ` · DIA ${todayEntry.mainTask.dayPart.current}/${todayEntry.mainTask.dayPart.total}` : ''}`
+                ? `MISSÃO DE HOJE${todayEntry.mainTask.dayPart ? ` · DIA ${todayEntry.mainTask.dayPart.current}/${todayEntry.mainTask.dayPart.total}` : ''}`
                 : todayEntry.mainTask.kind === 'review'
                   ? 'REVISÃO ESPAÇADA'
-                  : 'CONSOLIDAÇÃO'}
+                  : 'DESCANSO E REVISÃO'}
             </span>
-            {isMainDone && (
-              <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-sage)]">
-                <CheckCircle2 className="w-3.5 h-3.5" /> Concluído
+
+            {isMissionChecked && (
+              <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-[var(--accent-sage-soft)] text-[var(--accent-sage)]">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                <span>Feita hoje</span>
               </span>
             )}
           </div>
 
           <span className="inline-flex items-center gap-1.5 text-xs font-mono text-[var(--text-secondary)]">
-            <Clock className="w-3.5 h-3.5" />~{todayEntry.mainTask.tempoMin} min
+            <Clock className="w-3.5 h-3.5" />
+            <span>~{todayEntry.mainTask.tempoMin} min</span>
           </span>
         </div>
 
@@ -122,18 +182,17 @@ export function TodayView({
         <div className="card-subtle p-3.5 text-sm text-[var(--text-primary)]">
           <p>{todayEntry.mainTask.detalhe}</p>
           <p className="text-xs font-mono text-[var(--text-secondary)] mt-1.5">
-            Ritmo sugerido: {todayEntry.mainTask.blocosSugeridos}
+            Blocos sugeridos: {todayEntry.mainTask.blocosSugeridos}
           </p>
         </div>
 
-        {/* Job tags if linked to a module */}
         {mainModule && (
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-xs text-[var(--text-muted)] mr-1">Destrava:</span>
             {mainModule.vagas.map((jobId) => (
               <span
                 key={jobId}
-                className="font-mono text-[11px] px-2 py-0.5 rounded bg-[var(--bg-subtle)] text-[var(--text-secondary)] border border-[var(--border-subtle)]"
+                className="font-mono text-[11px] px-2 py-0.5 rounded-md bg-[var(--bg-subtle)] text-[var(--text-secondary)] border border-[var(--border-subtle)]"
                 title={JOBS_BY_ID[jobId]?.titulo}
               >
                 V{jobId} · {JOBS_BY_ID[jobId]?.empresa.split(' ')[0]}
@@ -142,62 +201,93 @@ export function TodayView({
           </div>
         )}
 
-        {/* Primary actions */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 pt-1">
+        {/* ONE primary big coral button */}
+        {mainModule && (
+          <button
+            type="button"
+            onClick={() => onOpenModule(mainModule.id)}
+            className="btn-primary w-full text-base"
+          >
+            <span>Começar missão ({mainModule.missaoPratica.tempoMin} min)</span>
+            <ArrowRight className="w-5 h-5 shrink-0" />
+          </button>
+        )}
+
+        {/* Clear visible secondary actions — ALL with icon + explicit text */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           {mainModule && (
             <button
               type="button"
-              onClick={() => onOpenModule(mainModule.id)}
-              className="btn-primary w-full sm:w-auto"
+              onClick={handleMarkTodayDone}
+              className={isMissionChecked ? 'btn-sage text-xs sm:text-sm' : 'btn-secondary text-xs sm:text-sm'}
+              aria-pressed={isMissionChecked}
             >
-              <span>Começar missão prática ({mainModule.missaoPratica.tempoMin} min)</span>
-              <ArrowRight className="w-4 h-4 shrink-0" />
+              {isMissionChecked ? (
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+              ) : (
+                <Circle className="w-4 h-4 shrink-0 text-[var(--text-muted)]" />
+              )}
+              <span>{isMissionChecked ? 'Missão feita' : 'Marcar como feita'}</span>
             </button>
           )}
 
           <button
             type="button"
             onClick={() => setStuckOpen((v) => !v)}
-            className="btn-secondary w-full sm:w-auto"
+            className="btn-secondary text-xs sm:text-sm"
             aria-expanded={stuckOpen}
           >
             <HeartHandshake className="w-4 h-4 text-[var(--accent-ochre)] shrink-0" />
             <span>Estou travada(o)</span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => onGoFocus(false)}
+            className="btn-secondary text-xs sm:text-sm"
+          >
+            <Timer className="w-4 h-4 text-[var(--accent-primary)] shrink-0" />
+            <span>Abrir Pomodoro</span>
+          </button>
         </div>
 
-        {/* 5-minute unstuck rescue box */}
+        {/* 5-minute gentle micro-step */}
         {stuckOpen && (
           <div
             role="region"
-            aria-label="Versão reduzida de 5 minutos"
+            aria-label="Versão menor de 5 minutos"
             className="rounded-xl p-4 border border-[var(--accent-ochre)]/40 bg-[var(--accent-ochre-soft)] flex flex-col gap-2"
           >
-            <p className="text-xs font-mono font-semibold uppercase tracking-wider text-[var(--accent-ochre)]">
-              Modo 5 minutos — zero pressão
+            <p className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--accent-ochre)]">
+              Versão de 5 minutos — sem pressão
             </p>
             <p className="text-sm text-[var(--text-primary)] leading-relaxed">
               {mainModule
                 ? mainModule.missaoPratica.microPasso5Min
-                : 'Abra o módulo atual, leia apenas o bloco "Por quê?" e anote 1 frase no registro. Depois pode parar se quiser — o mais difícil é só abrir a porta.'}
+                : 'Leia apenas 1 parágrafo do módulo atual e anote 1 frase. Depois pode parar se quiser.'}
             </p>
-            <p className="text-xs text-[var(--text-secondary)]">
-              Combine consigo mesma: só 5 minutos. Se quiser parar depois, missão cumprida.
-            </p>
+            {mainModule && !isMainModuleDone && (
+              <button
+                type="button"
+                onClick={() => onToggleModuleComplete(mainModule.id)}
+                className="btn-ghost text-xs self-start -ml-2 mt-1"
+              >
+                <CheckCircle2 className="w-4 h-4" />
+                <span>Já domino este assunto — pular módulo</span>
+              </button>
+            )}
           </div>
         )}
       </article>
 
-      {/* Optional single secondary task */}
+      {/* Single optional secondary task */}
       {todayEntry.optionalTask && (
         <aside className="card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
-                Opcional · {todayEntry.optionalTask.tempoMin} min
-              </span>
-            </div>
-            <h3 className="text-sm font-semibold text-[var(--text-primary)] mt-1">
+            <span className="text-[11px] font-mono uppercase px-2 py-0.5 rounded-md bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
+              Opcional · {todayEntry.optionalTask.tempoMin} min
+            </span>
+            <h3 className="text-sm font-bold text-[var(--text-primary)] mt-1">
               {todayEntry.optionalTask.titulo}
             </h3>
             <p className="text-xs text-[var(--text-secondary)] mt-0.5">
@@ -208,46 +298,53 @@ export function TodayView({
             <button
               type="button"
               onClick={() => onOpenModule(todayEntry.optionalTask!.moduleId!)}
-              className="btn-ghost text-sm shrink-0 self-start sm:self-center"
+              className="btn-secondary text-xs shrink-0 self-start sm:self-center"
             >
-              Abrir <ArrowRight className="w-4 h-4" />
+              <span>Ver mais</span>
+              <ArrowRight className="w-3.5 h-3.5" />
             </button>
           )}
         </aside>
       )}
 
-      {/* Adjustable Pomodoro Timer */}
-      <PomodoroTimer onSessionComplete={onRecordFocusStep} />
+      {/* One-time contextual tip (never repeats once closed) */}
+      {showQuickTip && (
+        <div className="card-subtle p-4 flex items-start justify-between gap-3">
+          <div className="text-xs sm:text-sm text-[var(--text-secondary)]">
+            <strong className="text-[var(--text-primary)]">Dica rápida:</strong> tudo que você
+            marcar ou escrever salva sozinho. Se clicar sem querer, aparece o botão{' '}
+            <strong>Desfazer</strong> na hora.
+          </div>
+          <button
+            type="button"
+            onClick={() => onDismissTip('hoje-tip-1')}
+            className="btn-ghost text-xs px-2.5 min-h-[36px] shrink-0"
+          >
+            <X className="w-3.5 h-3.5" />
+            <span>Entendi</span>
+          </button>
+        </div>
+      )}
 
       {/* Zero-guilt reschedule bar */}
       <div className="card-subtle p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <p className="text-sm font-medium text-[var(--text-primary)]">
-            Pulou alguns dias ou mudou a rotina?
+          <p className="text-sm font-semibold text-[var(--text-primary)]">
+            Pulou dias ou mudou a semana?
           </p>
           <p className="text-xs text-[var(--text-secondary)]">
-            Nada de tarefas acumuladas em vermelho. Reajuste tudo a partir de hoje em 1 clique.
+            Reajuste as datas a partir de hoje sem perder nada do que você já fez.
           </p>
         </div>
         <button
           type="button"
-          onClick={handleReorganize}
-          className="btn-secondary text-sm shrink-0"
+          onClick={onReorganizeFromToday}
+          className="btn-secondary text-xs sm:text-sm shrink-0"
         >
           <CalendarSync className="w-4 h-4" />
           <span>Reorganizar a partir de hoje</span>
         </button>
       </div>
-
-      {replanFeedback && (
-        <p
-          role="status"
-          aria-live="polite"
-          className="text-sm px-4 py-2.5 rounded-xl bg-[var(--accent-sage-soft)] text-[var(--accent-sage)] font-medium text-center"
-        >
-          Plano reorganizado a partir de hoje — seus módulos concluídos foram mantidos intactos.
-        </p>
-      )}
     </div>
   )
 }

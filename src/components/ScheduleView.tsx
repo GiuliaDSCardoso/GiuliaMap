@@ -71,9 +71,9 @@ export function ScheduleView({
             <button
               type="button"
               onClick={onReorganizeFromToday}
-              className="btn-primary text-xs"
+              className="btn-secondary text-xs"
             >
-              <CalendarSync className="w-4 h-4" />
+              <CalendarSync className="w-4 h-4 text-[var(--accent-primary)]" />
               <span>Reorganizar a partir de hoje</span>
             </button>
           </div>

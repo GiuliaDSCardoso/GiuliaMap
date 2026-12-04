@@ -1,0 +1,230 @@
+import {
+  ArrowRight,
+  Compass,
+  Download,
+  Moon,
+  PenLine,
+  Sun,
+  Upload,
+} from 'lucide-react'
+import { useRef, useState } from 'react'
+import { MODULES_BY_ID } from '../content/tracks'
+import type { ProgressState, ScheduleConfig } from '../content/types'
+import type { ScheduledDay } from '../lib/scheduler'
+import { exportProgressJSON, parseImportedProgress } from '../lib/storage'
+import { ScheduleView } from './ScheduleView'
+
+interface ProfileViewProps {
+  progress: ProgressState
+  schedule: ScheduledDay[]
+  isDark: boolean
+  onToggleTheme: () => void
+  onUpdateConfig: (patch: Partial<ScheduleConfig>) => void
+  onReorganizeFromToday: () => void
+  onOpenModule: (moduleId: string) => void
+  onImportProgress: (next: ProgressState) => void
+  onReplayTour: () => void
+  onGoToday: () => void
+}
+
+export function ProfileView({
+  progress,
+  schedule,
+  isDark,
+  onToggleTheme,
+  onUpdateConfig,
+  onReorganizeFromToday,
+  onOpenModule,
+  onImportProgress,
+  onReplayTour,
+  onGoToday,
+}: ProfileViewProps) {
+  const fileRef = useRef<HTMLInputElement>(null)
+  const [backupMsg, setBackupMsg] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null)
+
+  const notesEntries = Object.entries(progress.learningNotes).filter(([, text]) => text.trim())
+
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    try {
+      const text = await file.text()
+      const parsed = parseImportedProgress(text)
+      onImportProgress(parsed)
+      setBackupMsg({
+        kind: 'ok',
+        text: 'Pronto! Seu progresso e suas anotações foram restaurados.',
+      })
+    } catch {
+      setBackupMsg({
+        kind: 'err',
+        text: 'Não consegui ler esse arquivo. Escolha um arquivo .json que você salvou usando o botão "Baixar cópia (JSON)" aqui mesmo.',
+      })
+    } finally {
+      if (fileRef.current) fileRef.current.value = ''
+    }
+  }
+
+  return (
+    <div className="max-w-4xl mx-auto flex flex-col gap-6">
+      {/* Identity & ONE primary action */}
+      <section className="card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <img
+            src="/art/giulia-avatar.jpg"
+            alt="Avatar pixel art da Giulia"
+            className="w-16 h-16 rounded-2xl object-cover border-2 border-[var(--accent-sage)]/40 shrink-0"
+          />
+          <div>
+            <p className="text-xs font-mono uppercase tracking-wider text-[var(--accent-sage)]">
+              Meu espaço · Salvo automaticamente
+            </p>
+            <h1 className="text-2xl font-bold mt-0.5">Giulia Cardoso</h1>
+            <p className="text-sm text-[var(--text-secondary)]">
+              Engenharia de Software (01/2027) · Front-end, UX/UI, Dados & IA
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            exportProgressJSON(progress)
+            setBackupMsg({
+              kind: 'ok',
+              text: 'Cópia de segurança (.json) baixada! Guarde para levar para outro dispositivo.',
+            })
+          }}
+          className="btn-primary text-sm shrink-0"
+        >
+          <Download className="w-4 h-4" />
+          <span>Baixar cópia (JSON)</span>
+        </button>
+      </section>
+
+      {/* Quick clear preferences: Theme, Restore Backup, Replay Tour */}
+      <section className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="card p-4 flex flex-col justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-bold">Aparência da tela</h2>
+            <p className="text-xs text-[var(--text-secondary)] mt-1">
+              Agora está no modo <strong>{isDark ? 'noturno' : 'claro'}</strong>.
+            </p>
+          </div>
+          <button type="button" onClick={onToggleTheme} className="btn-secondary text-sm w-full">
+            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            <span>{isDark ? 'Mudar para modo claro' : 'Mudar para modo noturno'}</span>
+          </button>
+        </div>
+
+        <div className="card p-4 flex flex-col justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-bold">Trazer de outro aparelho</h2>
+            <p className="text-xs text-[var(--text-secondary)] mt-1">
+              Importe seu arquivo JSON salvo no celular ou computador.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => fileRef.current?.click()}
+            className="btn-secondary text-sm w-full"
+          >
+            <Upload className="w-4 h-4" />
+            <span>Restaurar cópia (JSON)</span>
+          </button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="application/json,.json"
+            onChange={handleImportFile}
+            className="hidden"
+          />
+        </div>
+
+        <div className="card p-4 flex flex-col justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-bold">Ajuda rápida</h2>
+            <p className="text-xs text-[var(--text-secondary)] mt-1">
+              Reveja as 3 telas de apresentação do app quando quiser.
+            </p>
+          </div>
+          <button type="button" onClick={onReplayTour} className="btn-secondary text-sm w-full">
+            <Compass className="w-4 h-4" />
+            <span>Rever tour de 3 telas</span>
+          </button>
+        </div>
+      </section>
+
+      {backupMsg && (
+        <p
+          role="status"
+          aria-live="polite"
+          className={`text-sm px-4 py-3 rounded-xl font-medium ${
+            backupMsg.kind === 'ok'
+              ? 'bg-[var(--accent-sage-soft)] text-[var(--accent-sage)]'
+              : 'bg-[var(--accent-primary-soft)] text-[var(--accent-primary)]'
+          }`}
+        >
+          {backupMsg.text}
+        </p>
+      )}
+
+      {/* Learning journal notes with friendly empty state */}
+      <section className="card p-5 sm:p-6 flex flex-col gap-4">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-lg font-bold flex items-center gap-2">
+            <PenLine className="w-5 h-5 text-[var(--accent-primary)]" />
+            <span>Meus registros de aprendizado ({notesEntries.length})</span>
+          </h2>
+        </div>
+
+        {notesEntries.length === 0 ? (
+          <div className="card-subtle p-6 text-center flex flex-col items-center gap-3">
+            <p className="text-sm sm:text-base font-medium text-[var(--text-primary)]">
+              Você ainda não escreveu nada. Que tal anotar o que descobriu hoje?
+            </p>
+            <p className="text-xs text-[var(--text-secondary)] max-w-md">
+              Cada anotação curta salva sozinha e vai virar rascunho de artigo técnico no seu
+              portfólio.
+            </p>
+            <button type="button" onClick={onGoToday} className="btn-secondary text-sm">
+              <span>Abrir missão de hoje para anotar</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-3">
+            {notesEntries.map(([modId, text]) => (
+              <div key={modId} className="card-subtle p-4 flex flex-col gap-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-xs font-bold text-[var(--accent-primary)]">
+                    {modId} · {MODULES_BY_ID[modId]?.titulo ?? 'Módulo'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onOpenModule(modId)}
+                    className="btn-ghost text-xs min-h-[36px] py-1"
+                  >
+                    <span>Editar nota</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+                <p className="text-sm text-[var(--text-primary)] whitespace-pre-wrap">{text}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Embedded 12-month schedule & settings */}
+      <ScheduleView
+        schedule={schedule}
+        config={progress.scheduleConfig}
+        completedModules={progress.completedModules}
+        onUpdateConfig={onUpdateConfig}
+        onReorganizeFromToday={onReorganizeFromToday}
+        onOpenModule={onOpenModule}
+      />
+    </div>
+  )
+}
