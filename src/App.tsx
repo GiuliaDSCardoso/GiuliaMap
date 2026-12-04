@@ -1,11 +1,14 @@
 import {
   Award,
   Compass,
+  Eye,
+  EyeOff,
   Languages,
   Map,
   Moon,
   Music,
   NotebookPen,
+  Pen,
   Sun,
   Timer,
   User,
@@ -251,8 +254,17 @@ export default function App() {
     navigateTab(route.originTab ?? 'today')
   }
 
+  const toggleHidePomodoro = () => {
+    setProgress((prev) => ({ ...prev, hidePomodoro: !prev.hidePomodoro }))
+  }
+
+  const toggleHideStudyDock = () => {
+    setProgress((prev) => ({ ...prev, hideStudyDock: !prev.hideStudyDock }))
+  }
+
   const goFocusOrBreak = (startBreak = false) => {
     if (startBreak) {
+      setProgress((prev) => (prev.hidePomodoro ? { ...prev, hidePomodoro: false } : prev))
       setPomodoroBreakSignal((n) => n + 1)
     } else {
       navigateTab('focus')
@@ -658,6 +670,57 @@ export default function App() {
           </div>
 
           <div className="flex flex-col gap-2">
+            {/* Show / Hide Floating Menus (Pomodoro & Study Tools) */}
+            <div className="flex flex-col gap-1.5 pb-1 border-b border-white/10">
+              <button
+                type="button"
+                onClick={toggleHidePomodoro}
+                className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 flex items-center justify-between gap-2 text-xs font-semibold cursor-pointer transition-colors"
+              >
+                <span className="inline-flex items-center gap-2 min-w-0">
+                  {progress.hidePomodoro ? (
+                    <Eye className="w-3.5 h-3.5 shrink-0" />
+                  ) : (
+                    <EyeOff className="w-3.5 h-3.5 shrink-0" />
+                  )}
+                  <span className="truncate">
+                    {progress.hidePomodoro
+                      ? lang === 'pt'
+                        ? 'Mostrar Pomodoro'
+                        : 'Show Pomodoro'
+                      : lang === 'pt'
+                        ? 'Esconder Pomodoro'
+                        : 'Hide Pomodoro'}
+                  </span>
+                </span>
+                <Timer className="w-3.5 h-3.5 opacity-70 shrink-0" />
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleHideStudyDock}
+                className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 flex items-center justify-between gap-2 text-xs font-semibold cursor-pointer transition-colors"
+              >
+                <span className="inline-flex items-center gap-2 min-w-0">
+                  {progress.hideStudyDock ? (
+                    <Eye className="w-3.5 h-3.5 shrink-0" />
+                  ) : (
+                    <EyeOff className="w-3.5 h-3.5 shrink-0" />
+                  )}
+                  <span className="truncate">
+                    {progress.hideStudyDock
+                      ? lang === 'pt'
+                        ? 'Mostrar Caneta/Grifos'
+                        : 'Show Study Tools'
+                      : lang === 'pt'
+                        ? 'Esconder Caneta/Grifos'
+                        : 'Hide Study Tools'}
+                  </span>
+                </span>
+                <Pen className="w-3.5 h-3.5 opacity-70 shrink-0" />
+              </button>
+            </div>
+
             {/* 1-tap peek at persistent Spotify mini-player from ANY page */}
             {!isOnFocusTab && (
               <button
@@ -695,33 +758,33 @@ export default function App() {
 
         {/* Mobile Top Bar */}
         <header className="md:hidden sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-page)]/95 backdrop-blur-md">
-          <div className="px-3.5 h-15 flex items-center justify-between gap-2">
+          <div className="px-3 h-15 flex items-center justify-between gap-1.5">
             <button
               type="button"
               onClick={() => navigateTab('today')}
-              className="flex items-center gap-2 cursor-pointer text-left min-h-[44px]"
+              className="flex items-center gap-2 cursor-pointer text-left min-h-[44px] min-w-0"
             >
               <img
                 src="/art/giulia-avatar.jpg"
                 alt="Avatar da Giulia"
-                className="w-9 h-9 rounded-xl object-cover border border-[var(--border-strong)]"
+                className="w-8 h-8 rounded-xl object-cover border border-[var(--border-strong)] shrink-0"
               />
-              <div>
-                <span className="font-black text-base tracking-tight block leading-none">
+              <div className="min-w-0">
+                <span className="font-black text-sm tracking-tight block leading-none truncate">
                   GiuliaMap
                 </span>
-                <span className="meta-light text-[9px] text-[var(--text-muted)]">
+                <span className="meta-light text-[9px] text-[var(--text-muted)] block truncate">
                   {progress.points} {t(lang, 'points')}
                 </span>
               </div>
             </button>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1 shrink-0">
               {!isOnFocusTab && (
                 <button
                   type="button"
                   onClick={() => setSpotifyMiniOpen((v) => !v)}
-                  className="btn-secondary px-2 py-1.5 min-h-[40px] text-xs"
+                  className="btn-secondary px-2 py-1.5 min-h-[38px] text-xs"
                   aria-label="Abrir mini player Spotify"
                 >
                   <Music className="w-3.5 h-3.5 text-[var(--accent-sage)]" />
@@ -733,7 +796,7 @@ export default function App() {
                 type="button"
                 onClick={toggleLanguage}
                 aria-label={t(lang, 'translateLabel')}
-                className="btn-secondary px-2 py-1.5 min-h-[40px] text-xs"
+                className="btn-secondary px-2 py-1.5 min-h-[38px] text-xs"
               >
                 <Languages className="w-3.5 h-3.5 text-[var(--accent-slate)]" />
                 <span>{lang === 'pt' ? 'EN' : 'PT'}</span>
@@ -742,7 +805,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={toggleTheme}
-                className="btn-secondary px-2 py-1.5 min-h-[40px] text-xs"
+                className="btn-secondary px-2 py-1.5 min-h-[38px] text-xs"
                 aria-label={isDark ? t(lang, 'lightMode') : t(lang, 'darkMode')}
               >
                 {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
@@ -754,6 +817,31 @@ export default function App() {
 
         {/* Main Content */}
         <main id="main-content" className="flex-1 px-4 sm:px-6 lg:px-8 pt-5 sm:pt-7 pb-36 md:pb-24">
+          {/* Mobile 1-tap restore pills whenever a floating menu is hidden */}
+          {(progress.hidePomodoro || progress.hideStudyDock) && (
+            <div className="md:hidden mb-4 flex flex-wrap items-center gap-2">
+              {progress.hidePomodoro && (
+                <button
+                  type="button"
+                  onClick={toggleHidePomodoro}
+                  className="btn-secondary text-xs min-h-[38px] px-3 py-1.5"
+                >
+                  <Eye className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
+                  <span>{lang === 'pt' ? 'Mostrar Pomodoro' : 'Show Pomodoro'}</span>
+                </button>
+              )}
+              {progress.hideStudyDock && (
+                <button
+                  type="button"
+                  onClick={toggleHideStudyDock}
+                  className="btn-secondary text-xs min-h-[38px] px-3 py-1.5"
+                >
+                  <Eye className="w-3.5 h-3.5 text-[var(--accent-sage)]" />
+                  <span>{lang === 'pt' ? 'Mostrar Caneta e grifos' : 'Show Study Tools'}</span>
+                </button>
+              )}
+            </div>
+          )}
           {route.glossaryOpen ? (
             <GlossaryView
               lang={lang}
@@ -816,7 +904,10 @@ export default function App() {
               pomodoroPrefs={progress.pomodoroPrefs}
               onUpdateAudioPrefs={handleUpdateAudioPrefs}
               onUpdatePomodoroPrefs={handleUpdatePomodoroPrefs}
-              onOpenFloatingPomodoro={() => setPomodoroOpenSignal((n) => n + 1)}
+              onOpenFloatingPomodoro={() => {
+                setProgress((prev) => (prev.hidePomodoro ? { ...prev, hidePomodoro: false } : prev))
+                setPomodoroOpenSignal((n) => n + 1)
+              }}
               onOpenModule={openModule}
             />
           ) : route.tab === 'annotations' ? (
@@ -843,6 +934,8 @@ export default function App() {
               isDark={isDark}
               onToggleTheme={toggleTheme}
               onToggleLanguage={toggleLanguage}
+              onToggleHidePomodoro={toggleHidePomodoro}
+              onToggleHideStudyDock={toggleHideStudyDock}
               onOpenGlossary={openGlossary}
               onUpdateConfig={handleUpdateScheduleConfig}
               onReorganizeFromToday={handleReorganizeFromToday}
@@ -935,6 +1028,8 @@ export default function App() {
           pageNotebook={pageNotebook}
           pageStrokes={pageStrokes}
           savedPos={progress.studyDockPos}
+          hidden={Boolean(progress.hideStudyDock)}
+          onHide={() => setProgress((prev) => ({ ...prev, hideStudyDock: true }))}
           onSavePos={(studyDockPos) => setProgress((prev) => ({ ...prev, studyDockPos }))}
           onUpdateMeaning={handleUpdateHighlightMeaning}
           onAddHighlight={handleAddHighlight}
@@ -954,6 +1049,8 @@ export default function App() {
           audioPrefs={progress.focusAudioPrefs}
           externalOpenSignal={pomodoroOpenSignal}
           externalStartBreakSignal={pomodoroBreakSignal}
+          hidden={Boolean(progress.hidePomodoro)}
+          onHide={() => setProgress((prev) => ({ ...prev, hidePomodoro: true }))}
           onUpdatePrefs={handleUpdatePomodoroPrefs}
           onUpdateRuntime={handleUpdatePomodoroRuntime}
           onCompleteFocusBlock={handlePomodoroComplete}

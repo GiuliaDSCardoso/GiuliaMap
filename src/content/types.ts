@@ -227,4 +227,6 @@ export interface ProgressState {
   pageNotes: Record<string, PageNotebookEntry>
   pageDrawings: Record<string, PenStroke[]>
   studyDockPos?: { x: number; y: number }
+  hidePomodoro?: boolean
+  hideStudyDock?: boolean
 }

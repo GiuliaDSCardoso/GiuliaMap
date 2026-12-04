@@ -1,6 +1,7 @@
 import {
   Bell,
   ChevronDown,
+  EyeOff,
   GripHorizontal,
   Headphones,
   Pause,
@@ -28,6 +29,8 @@ interface FloatingPomodoroProps {
   audioPrefs: FocusAudioPrefs
   externalOpenSignal?: number
   externalStartBreakSignal?: number
+  hidden?: boolean
+  onHide: () => void
   onUpdatePrefs: (patch: Partial<PomodoroPrefs>) => void
   onUpdateRuntime: (next: PomodoroRuntime) => void
   onCompleteFocusBlock: () => void
@@ -48,6 +51,8 @@ export function FloatingPomodoro({
   audioPrefs,
   externalOpenSignal,
   externalStartBreakSignal,
+  hidden = false,
+  onHide,
   onUpdatePrefs,
   onUpdateRuntime,
   onCompleteFocusBlock,
@@ -84,8 +89,8 @@ export function FloatingPomodoro({
     if (typeof window !== 'undefined') {
       const isMobile = window.innerWidth < 768
       return {
-        x: Math.max(12, window.innerWidth - 156),
-        y: isMobile ? 70 : Math.max(76, window.innerHeight - 138),
+        x: Math.max(12, window.innerWidth - 236),
+        y: isMobile ? 70 : 18,
       }
     }
     return { x: 16, y: 80 }
@@ -94,11 +99,24 @@ export function FloatingPomodoro({
   const dragRef = useRef<{
     dragging: boolean
     moved: boolean
+    captured: boolean
     startX: number
     startY: number
     origX: number
     origY: number
-  }>({ dragging: false, moved: false, startX: 0, startY: 0, origX: 0, origY: 0 })
+    latestX: number
+    latestY: number
+  }>({
+    dragging: false,
+    moved: false,
+    captured: false,
+    startX: 0,
+    startY: 0,
+    origX: 0,
+    origY: 0,
+    latestX: 0,
+    latestY: 0,
+  })
 
   const onCompleteRef = useRef(onCompleteFocusBlock)
   useEffect(() => {
@@ -108,7 +126,7 @@ export function FloatingPomodoro({
   // Clamp position safely so it never covers mobile bottom bar or leaves viewport
   const clampPos = (x: number, y: number, isOpen: boolean) => {
     if (typeof window === 'undefined') return { x, y }
-    const boxW = isOpen ? Math.min(340, window.innerWidth - 24) : 148
+    const boxW = isOpen ? Math.min(340, window.innerWidth - 24) : Math.min(224, window.innerWidth - 24)
     const boxH = isOpen ? 420 : 56
     const bottomSafe = window.innerWidth < 768 ? 80 : 18
     const topSafe = window.innerWidth < 768 ? 68 : 16
@@ -260,31 +278,62 @@ export function FloatingPomodoro({
   }
 
   const onPointerDownDrag = (e: React.PointerEvent) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return
     dragRef.current = {
       dragging: true,
       moved: false,
+      captured: false,
       startX: e.clientX,
       startY: e.clientY,
       origX: pos.x,
       origY: pos.y,
+      latestX: pos.x,
+      latestY: pos.y,
     }
-    ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
   }
 
   const onPointerMoveDrag = (e: React.PointerEvent) => {
     if (!dragRef.current.dragging) return
     const dx = e.clientX - dragRef.current.startX
     const dy = e.clientY - dragRef.current.startY
-    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) dragRef.current.moved = true
+    if (!dragRef.current.moved) {
+      if (Math.abs(dx) <= 5 && Math.abs(dy) <= 5) return
+      dragRef.current.moved = true
+      if (!dragRef.current.captured) {
+        try {
+          ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+          dragRef.current.captured = true
+        } catch {
+          // ignore
+        }
+      }
+    }
     const next = clampPos(dragRef.current.origX + dx, dragRef.current.origY + dy, expanded)
+    dragRef.current.latestX = next.x
+    dragRef.current.latestY = next.y
     setPos(next)
   }
 
-  const onPointerUpDrag = () => {
+  const onPointerUpDrag = (e?: React.PointerEvent) => {
     if (!dragRef.current.dragging) return
+    const wasMoved = dragRef.current.moved
+    const wasCaptured = dragRef.current.captured
     dragRef.current.dragging = false
-    if (dragRef.current.moved) {
-      onUpdatePrefs({ customPos: pos })
+    dragRef.current.captured = false
+    if (wasCaptured && e) {
+      try {
+        ;(e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId)
+      } catch {
+        // ignore
+      }
+    }
+    if (wasMoved) {
+      onUpdatePrefs({ customPos: { x: dragRef.current.latestX, y: dragRef.current.latestY } })
+      window.setTimeout(() => {
+        dragRef.current.moved = false
+      }, 0)
+    } else {
+      dragRef.current.moved = false
     }
   }
 
@@ -292,33 +341,36 @@ export function FloatingPomodoro({
   const mins = String(Math.floor(totalSec / 60)).padStart(2, '0')
   const secs = String(totalSec % 60).padStart(2, '0')
 
+  if (hidden) {
+    return null
+  }
+
   const clamped = clampPos(pos.x, pos.y, expanded)
 
   if (!expanded) {
     return (
       <div
         style={{ position: 'fixed', left: `${clamped.x}px`, top: `${clamped.y}px`, zIndex: 45 }}
-        className="touch-none select-none"
+        onPointerDown={onPointerDownDrag}
+        onPointerMove={onPointerMoveDrag}
+        onPointerUp={onPointerUpDrag}
+        onPointerCancel={onPointerUpDrag}
+        className={`rounded-full shadow-lg border-2 inline-flex items-center touch-none select-none cursor-grab active:cursor-grabbing transition-colors ${
+          alerting
+            ? 'pomodoro-done-pulse bg-[var(--accent-primary)] text-white dark:text-[#141816] border-[var(--accent-primary)]'
+            : running
+              ? 'bg-[var(--accent-sage)] text-white dark:text-[#141816] border-[var(--accent-sage)]'
+              : 'bg-[var(--bg-surface)] text-[var(--text-primary)] border-[var(--border-strong)]'
+        }`}
       >
         <button
           type="button"
-          onPointerDown={onPointerDownDrag}
-          onPointerMove={onPointerMoveDrag}
-          onPointerUp={() => {
-            const wasMoved = dragRef.current.moved
-            onPointerUpDrag()
-            if (!wasMoved) {
-              setAlerting(false)
-              setExpanded(true)
-            }
+          onClick={() => {
+            if (dragRef.current.moved) return
+            setAlerting(false)
+            setExpanded(true)
           }}
-          className={`min-h-[48px] px-3.5 py-2 rounded-full shadow-lg border-2 flex items-center gap-2 font-mono text-sm font-bold cursor-grab active:cursor-grabbing transition-colors ${
-            alerting
-              ? 'pomodoro-done-pulse bg-[var(--accent-primary)] text-white dark:text-[#141816] border-[var(--accent-primary)]'
-              : running
-                ? 'bg-[var(--accent-sage)] text-white dark:text-[#141816] border-[var(--accent-sage)]'
-                : 'bg-[var(--bg-surface)] text-[var(--text-primary)] border-[var(--border-strong)]'
-          }`}
+          className="min-h-[44px] pl-3.5 pr-2.5 py-2 flex items-center gap-2 font-mono text-sm font-bold cursor-pointer"
           aria-label={
             lang === 'pt'
               ? `Abrir Pomodoro flutuante (${mins}:${secs})`
@@ -341,6 +393,19 @@ export function FloatingPomodoro({
                   : 'Break'}
           </span>
         </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            if (dragRef.current.moved) return
+            onHide()
+          }}
+          title={lang === 'pt' ? 'Esconder Pomodoro flutuante' : 'Hide floating Pomodoro'}
+          className="min-h-[44px] pr-3 pl-2 py-2 border-l border-current/15 inline-flex items-center gap-1 font-sans text-[11px] font-semibold opacity-75 hover:opacity-100 cursor-pointer"
+        >
+          <EyeOff className="w-3.5 h-3.5 shrink-0" />
+          <span>{lang === 'pt' ? 'Esconder' : 'Hide'}</span>
+        </button>
       </div>
     )
   }
@@ -362,21 +427,36 @@ export function FloatingPomodoro({
         onPointerDown={onPointerDownDrag}
         onPointerMove={onPointerMoveDrag}
         onPointerUp={onPointerUpDrag}
-        className="px-4 py-2.5 bg-[var(--bg-subtle)] border-b border-[var(--border-subtle)] flex items-center justify-between gap-2 cursor-grab active:cursor-grabbing touch-none select-none"
+        onPointerCancel={onPointerUpDrag}
+        className="px-3.5 py-2.5 bg-[var(--bg-subtle)] border-b border-[var(--border-subtle)] flex items-center justify-between gap-2 cursor-grab active:cursor-grabbing touch-none select-none"
       >
-        <div className="flex items-center gap-2 text-xs font-bold text-[var(--text-primary)]">
-          <GripHorizontal className="w-4 h-4 text-[var(--text-muted)]" />
-          <span>{lang === 'pt' ? 'Pomodoro (arraste)' : 'Pomodoro (drag)'}</span>
+        <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--text-primary)] min-w-0">
+          <GripHorizontal className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
+          <span className="truncate">{lang === 'pt' ? 'Pomodoro' : 'Pomodoro'}</span>
         </div>
-        <button
-          type="button"
-          onPointerDown={(e) => e.stopPropagation()}
-          onClick={() => setExpanded(false)}
-          className="px-2.5 py-1 rounded-lg text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] inline-flex items-center gap-1 cursor-pointer min-h-[32px]"
-        >
-          <ChevronDown className="w-3.5 h-3.5" />
-          <span>{lang === 'pt' ? 'Minimizar' : 'Minimize'}</span>
-        </button>
+        <div className="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={() => setExpanded(false)}
+            className="px-2 py-1 rounded-lg text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] inline-flex items-center gap-1 cursor-pointer min-h-[32px]"
+          >
+            <ChevronDown className="w-3.5 h-3.5" />
+            <span>{lang === 'pt' ? 'Minimizar' : 'Minimize'}</span>
+          </button>
+          <button
+            type="button"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={() => {
+              setExpanded(false)
+              onHide()
+            }}
+            className="px-2 py-1 rounded-lg text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)] inline-flex items-center gap-1 cursor-pointer min-h-[32px]"
+          >
+            <EyeOff className="w-3.5 h-3.5" />
+            <span>{lang === 'pt' ? 'Esconder' : 'Hide'}</span>
+          </button>
+        </div>
       </div>
 
       <div className="p-4 flex flex-col gap-3 max-h-[75dvh] overflow-y-auto">

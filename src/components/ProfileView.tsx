@@ -3,11 +3,15 @@ import {
   BookOpen,
   Compass,
   Download,
+  Eye,
+  EyeOff,
   FlaskConical,
   Languages,
   Moon,
+  Pen,
   PenLine,
   Sun,
+  Timer,
   Upload,
 } from 'lucide-react'
 import { useRef, useState } from 'react'
@@ -23,6 +27,8 @@ interface ProfileViewProps {
   isDark: boolean
   onToggleTheme: () => void
   onToggleLanguage: () => void
+  onToggleHidePomodoro: () => void
+  onToggleHideStudyDock: () => void
   onOpenGlossary: () => void
   onUpdateConfig: (patch: Partial<ScheduleConfig>) => void
   onReorganizeFromToday: () => void
@@ -38,6 +44,8 @@ export function ProfileView({
   isDark,
   onToggleTheme,
   onToggleLanguage,
+  onToggleHidePomodoro,
+  onToggleHideStudyDock,
   onOpenGlossary,
   onUpdateConfig,
   onReorganizeFromToday,
@@ -107,6 +115,51 @@ export function ProfileView({
           <Download className="w-4 h-4" />
           <span>Baixar cópia (JSON)</span>
         </button>
+      </section>
+
+      {/* Floating menus visibility (Pomodoro & Study Tools) */}
+      <section className="card p-4 sm:p-5 flex flex-col gap-3">
+        <div>
+          <h2 className="text-sm font-bold">Menus flutuantes</h2>
+          <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+            Esconda quando quiser tela mais limpa (suas marcações e o cronômetro continuam funcionando).
+          </p>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onClick={onToggleHidePomodoro}
+            className="btn-secondary text-xs w-full justify-between"
+          >
+            <span className="inline-flex items-center gap-2">
+              <Timer className="w-4 h-4 text-[var(--accent-primary)]" />
+              <span>
+                Pomodoro flutuante: <strong>{progress.hidePomodoro ? 'Escondido' : 'Visível'}</strong>
+              </span>
+            </span>
+            <span className="inline-flex items-center gap-1 text-[var(--accent-primary)]">
+              {progress.hidePomodoro ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+              <span>{progress.hidePomodoro ? 'Mostrar' : 'Esconder'}</span>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleHideStudyDock}
+            className="btn-secondary text-xs w-full justify-between"
+          >
+            <span className="inline-flex items-center gap-2">
+              <Pen className="w-4 h-4 text-[var(--accent-sage)]" />
+              <span>
+                Caneta, Grifar e Caderno: <strong>{progress.hideStudyDock ? 'Escondido' : 'Visível'}</strong>
+              </span>
+            </span>
+            <span className="inline-flex items-center gap-1 text-[var(--accent-sage)]">
+              {progress.hideStudyDock ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+              <span>{progress.hideStudyDock ? 'Mostrar' : 'Esconder'}</span>
+            </span>
+          </button>
+        </div>
       </section>
 
       {/* Quick clear preferences: Theme, Language, Glossary, Restore, Replay Tour */}

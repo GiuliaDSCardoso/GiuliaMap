@@ -52,6 +52,8 @@ interface StudyToolsDockProps {
   pageNotebook?: PageNotebookEntry
   pageStrokes: PenStroke[]
   savedPos?: { x: number; y: number }
+  hidden?: boolean
+  onHide: () => void
   onSavePos: (pos: { x: number; y: number }) => void
   onUpdateMeaning: (color: HighlightColorId, label: string) => void
   onAddHighlight: (hl: Omit<PageHighlight, 'id' | 'createdAt'>) => void
@@ -73,6 +75,8 @@ export function StudyToolsDock({
   pageNotebook,
   pageStrokes,
   savedPos,
+  hidden = false,
+  onHide,
   onSavePos,
   onUpdateMeaning,
   onAddHighlight,
@@ -108,6 +112,7 @@ export function StudyToolsDock({
   const dragRef = useRef<{
     dragging: boolean
     moved: boolean
+    captured: boolean
     startX: number
     startY: number
     origX: number
@@ -117,6 +122,7 @@ export function StudyToolsDock({
   }>({
     dragging: false,
     moved: false,
+    captured: false,
     startX: 0,
     startY: 0,
     origX: 0,
@@ -127,7 +133,7 @@ export function StudyToolsDock({
 
   const clampDockPos = (x: number, y: number) => {
     if (typeof window === 'undefined') return { x, y }
-    const pillW = Math.min(312, window.innerWidth - 24)
+    const pillW = Math.min(390, window.innerWidth - 24)
     const pillH = 54
     const bottomSafe = window.innerWidth < 768 ? 78 : 16
     const topSafe = window.innerWidth < 768 ? 66 : 14
@@ -144,9 +150,11 @@ export function StudyToolsDock({
   }, [])
 
   const onDragStart = (e: React.PointerEvent) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return
     dragRef.current = {
       dragging: true,
       moved: false,
+      captured: false,
       startX: e.clientX,
       startY: e.clientY,
       origX: pos.x,
@@ -154,25 +162,50 @@ export function StudyToolsDock({
       latestX: pos.x,
       latestY: pos.y,
     }
-    ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
   }
 
   const onDragMove = (e: React.PointerEvent) => {
     if (!dragRef.current.dragging) return
     const dx = e.clientX - dragRef.current.startX
     const dy = e.clientY - dragRef.current.startY
-    if (Math.abs(dx) > 5 || Math.abs(dy) > 5) dragRef.current.moved = true
+    if (!dragRef.current.moved) {
+      if (Math.abs(dx) <= 6 && Math.abs(dy) <= 6) return
+      dragRef.current.moved = true
+      if (!dragRef.current.captured) {
+        try {
+          ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+          dragRef.current.captured = true
+        } catch {
+          // ignore if capture unavailable
+        }
+      }
+    }
     const next = clampDockPos(dragRef.current.origX + dx, dragRef.current.origY + dy)
     dragRef.current.latestX = next.x
     dragRef.current.latestY = next.y
     setPos(next)
   }
 
-  const onDragEnd = () => {
+  const onDragEnd = (e: React.PointerEvent) => {
     if (!dragRef.current.dragging) return
+    const wasMoved = dragRef.current.moved
+    const wasCaptured = dragRef.current.captured
     dragRef.current.dragging = false
-    if (dragRef.current.moved) {
+    dragRef.current.captured = false
+    if (wasCaptured) {
+      try {
+        ;(e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId)
+      } catch {
+        // ignore
+      }
+    }
+    if (wasMoved) {
       onSavePos({ x: dragRef.current.latestX, y: dragRef.current.latestY })
+      window.setTimeout(() => {
+        dragRef.current.moved = false
+      }, 0)
+    } else {
+      dragRef.current.moved = false
     }
   }
 
@@ -516,20 +549,24 @@ export function StudyToolsDock({
   const hasPageActivity =
     pageHighlights.length > 0 || Boolean(pageNotebook?.content.trim()) || pageStrokes.length > 0
 
+  const activeTool: ActiveTool = hidden ? 'none' : tool
   const clamped = clampDockPos(pos.x, pos.y)
-  const openBelow =
-    typeof window !== 'undefined' ? clamped.y < window.innerHeight * 0.45 : false
-  const alignRight =
-    typeof window !== 'undefined' ? clamped.x > window.innerWidth * 0.55 : false
+  const vw = typeof window !== 'undefined' ? window.innerWidth : 1280
+  const vh = typeof window !== 'undefined' ? window.innerHeight : 800
+  const openBelow = clamped.y < vh * 0.45
+  const popoverW = Math.min(360, vw - 24)
+  const popoverAbsLeft = Math.max(12, Math.min(clamped.x, vw - popoverW - 12))
+  const popoverStyle: React.CSSProperties = {
+    left: `${popoverAbsLeft - clamped.x}px`,
+    width: `${popoverW}px`,
+  }
 
-  const popoverPosClass = `absolute z-45 ${openBelow ? 'top-full mt-2' : 'bottom-full mb-2'} ${
-    alignRight ? 'right-0' : 'left-0'
-  }`
+  const popoverPosClass = `absolute z-45 ${openBelow ? 'top-full mt-2' : 'bottom-full mb-2'}`
 
   return (
     <>
       {/* Per-page Freehand Ink Canvas */}
-      {(pageStrokes.length > 0 || tool === 'pen') && (
+      {(pageStrokes.length > 0 || activeTool === 'pen') && (
         <canvas
           ref={canvasRef}
           onPointerDown={handleCanvasDown}
@@ -538,19 +575,23 @@ export function StudyToolsDock({
           onPointerCancel={handleCanvasUp}
           aria-label={lang === 'pt' ? 'Camada de caneta desta página' : 'Page ink layer'}
           className={`fixed inset-0 w-screen h-dvh z-35 ${
-            tool === 'pen' ? 'pointer-events-auto cursor-crosshair touch-none' : 'pointer-events-none'
+            activeTool === 'pen' ? 'pointer-events-auto cursor-crosshair touch-none' : 'pointer-events-none'
           }`}
         />
       )}
 
-      {/* Draggable Floating Study Tools Bar — move anywhere like Pomodoro! */}
+      {/* Draggable Floating Study Tools Bar — move anywhere like Pomodoro, or hide! */}
+      {!hidden && (
       <div
         aria-label={lang === 'pt' ? 'Ferramentas de estudo da página' : 'Page study tools'}
         style={{ position: 'fixed', left: `${clamped.x}px`, top: `${clamped.y}px`, zIndex: 44 }}
       >
         {/* Expanded Tool Popover Panel */}
-        {tool === 'pen' && (
-          <div className={`${popoverPosClass} card p-3.5 shadow-2xl border-[var(--border-strong)] w-[min(320px,calc(100vw-24px))] flex flex-col gap-3`}>
+        {activeTool === 'pen' && (
+          <div
+            style={popoverStyle}
+            className={`${popoverPosClass} card p-3.5 shadow-2xl border-[var(--border-strong)] flex flex-col gap-3`}
+          >
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold flex items-center gap-1.5">
                 <Pen className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
@@ -653,8 +694,11 @@ export function StudyToolsDock({
           </div>
         )}
 
-        {tool === 'highlighter' && (
-          <div className={`${popoverPosClass} card p-3.5 shadow-2xl border-[var(--border-strong)] w-[min(360px,calc(100vw-24px))] max-h-[68dvh] overflow-y-auto flex flex-col gap-3`}>
+        {activeTool === 'highlighter' && (
+          <div
+            style={popoverStyle}
+            className={`${popoverPosClass} card p-3.5 shadow-2xl border-[var(--border-strong)] max-h-[68dvh] overflow-y-auto flex flex-col gap-3`}
+          >
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold flex items-center gap-1.5">
                 <Highlighter className="w-3.5 h-3.5 text-[var(--accent-ochre)]" />
@@ -837,8 +881,11 @@ export function StudyToolsDock({
           </div>
         )}
 
-        {tool === 'notebook' && (
-          <div className={`${popoverPosClass} card p-4 shadow-2xl border-[var(--border-strong)] w-[min(360px,calc(100vw-24px))] max-h-[64dvh] overflow-y-auto flex flex-col gap-3`}>
+        {activeTool === 'notebook' && (
+          <div
+            style={popoverStyle}
+            className={`${popoverPosClass} card p-4 shadow-2xl border-[var(--border-strong)] max-h-[64dvh] overflow-y-auto flex flex-col gap-3`}
+          >
             <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <span className="meta-light text-[10px] text-[var(--accent-sage)] block">
@@ -921,7 +968,7 @@ export function StudyToolsDock({
           onPointerMove={onDragMove}
           onPointerUp={onDragEnd}
           onPointerCancel={onDragEnd}
-          className="card px-1.5 py-1.5 shadow-lg border-[var(--border-strong)] inline-flex items-center gap-1 touch-none select-none cursor-grab active:cursor-grabbing"
+          className="card px-1.5 py-1.5 shadow-lg border-[var(--border-strong)] inline-flex items-center gap-0.5 sm:gap-1 max-w-[calc(100vw-24px)] touch-none select-none cursor-grab active:cursor-grabbing"
           title={lang === 'pt' ? 'Arraste para mover para qualquer lugar' : 'Drag to move anywhere'}
         >
           <span
@@ -937,13 +984,13 @@ export function StudyToolsDock({
               if (dragRef.current.moved) return
               setTool((cur) => (cur === 'pen' ? 'none' : 'pen'))
             }}
-            className={`px-2.5 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 min-h-[38px] cursor-pointer transition-colors ${
-              tool === 'pen'
+            className={`px-2 sm:px-2.5 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 min-h-[38px] cursor-pointer transition-colors ${
+              activeTool === 'pen'
                 ? 'bg-[var(--accent-primary)] text-white dark:text-[#141816]'
                 : 'text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
             }`}
           >
-            <Pen className="w-3.5 h-3.5" />
+            <Pen className="w-3.5 h-3.5 shrink-0" />
             <span>Caneta</span>
           </button>
 
@@ -953,13 +1000,13 @@ export function StudyToolsDock({
               if (dragRef.current.moved) return
               setTool((cur) => (cur === 'highlighter' ? 'none' : 'highlighter'))
             }}
-            className={`px-2.5 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 min-h-[38px] cursor-pointer transition-colors ${
-              tool === 'highlighter'
+            className={`px-2 sm:px-2.5 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 min-h-[38px] cursor-pointer transition-colors ${
+              activeTool === 'highlighter'
                 ? 'bg-[var(--accent-ochre)] text-white dark:text-[#141816]'
                 : 'text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
             }`}
           >
-            <Highlighter className="w-3.5 h-3.5" />
+            <Highlighter className="w-3.5 h-3.5 shrink-0" />
             <span>Grifar</span>
           </button>
 
@@ -969,19 +1016,36 @@ export function StudyToolsDock({
               if (dragRef.current.moved) return
               setTool((cur) => (cur === 'notebook' ? 'none' : 'notebook'))
             }}
-            className={`px-2.5 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 min-h-[38px] cursor-pointer transition-colors ${
-              tool === 'notebook'
+            className={`px-2 sm:px-2.5 py-1.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 min-h-[38px] cursor-pointer transition-colors ${
+              activeTool === 'notebook'
                 ? 'bg-[var(--accent-sage)] text-white dark:text-[#141816]'
                 : 'text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
             }`}
           >
-            <NotebookPen className="w-3.5 h-3.5" />
+            <NotebookPen className="w-3.5 h-3.5 shrink-0" />
             <span>
               Caderno{hasPageActivity ? ` (${pageHighlights.length + (pageNotebook?.content.trim() ? 1 : 0)})` : ''}
             </span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (dragRef.current.moved) return
+              setTool('none')
+              setHlEraserMode(false)
+              onHide()
+            }}
+            title={lang === 'pt' ? 'Esconder menu flutuante de caneta e grifos' : 'Hide floating study tools'}
+            className="px-2 py-1.5 rounded-xl text-[11px] font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] inline-flex items-center gap-1 min-h-[38px] cursor-pointer transition-colors border-l border-[var(--border-subtle)] ml-0.5 pl-2"
+          >
+            <EyeOff className="w-3.5 h-3.5 shrink-0" />
+            <span className="hidden sm:inline">{lang === 'pt' ? 'Esconder' : 'Hide'}</span>
+            <span className="sm:hidden">{lang === 'pt' ? 'Ocultar' : 'Hide'}</span>
+          </button>
         </div>
       </div>
+      )}
     </>
   )
 }
