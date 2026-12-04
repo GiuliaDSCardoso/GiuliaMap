@@ -56,6 +56,7 @@ interface StudyToolsDockProps {
   onUpdateMeaning: (color: HighlightColorId, label: string) => void
   onAddHighlight: (hl: Omit<PageHighlight, 'id' | 'createdAt'>) => void
   onRemoveHighlight: (id: string) => void
+  onReplacePageHighlights: (pageKey: string, nextHighlights: PageHighlight[]) => void
   onUpdatePageNotebook: (pageKey: string, pageLabel: string, content: string) => void
   onUpdatePageStrokes: (pageKey: string, strokes: PenStroke[]) => void
   onOpenAllAnnotations: () => void
@@ -76,12 +77,15 @@ export function StudyToolsDock({
   onUpdateMeaning,
   onAddHighlight,
   onRemoveHighlight,
+  onReplacePageHighlights,
   onUpdatePageNotebook,
   onUpdatePageStrokes,
   onOpenAllAnnotations,
 }: StudyToolsDockProps) {
   const [tool, setTool] = useState<ActiveTool>('none')
   const [hlColor, setHlColor] = useState<HighlightColorId>('yellow')
+  const [hlEraserMode, setHlEraserMode] = useState(false)
+  const [hlUndoStack, setHlUndoStack] = useState<PageHighlight[][]>([])
   const [editingMeanings, setEditingMeanings] = useState(false)
   const [penColor, setPenColor] = useState('#c84b31')
   const [penWidth, setPenWidth] = useState(3)
@@ -230,12 +234,21 @@ export function StudyToolsDock({
 
       const mark = document.createElement('mark')
       mark.setAttribute('data-gm-hl', hl.id)
-      mark.setAttribute('title', `${meaning}${hl.note ? ` — ${hl.note}` : ''}`)
+      mark.setAttribute(
+        'title',
+        hlEraserMode
+          ? `Clique para apagar este grifo (${meaning})`
+          : `${meaning}${hl.note ? ` — ${hl.note}` : ''}`,
+      )
       mark.style.backgroundColor = pal.bg
       mark.style.borderBottom = `2px solid ${pal.border}`
       mark.style.borderRadius = '4px'
       mark.style.padding = '0 2px'
       mark.style.color = 'inherit'
+      if (tool === 'highlighter' && hlEraserMode) {
+        mark.style.outline = `2px dashed ${pal.border}`
+        mark.style.cursor = 'pointer'
+      }
 
       try {
         range.surroundContents(mark)
@@ -243,7 +256,65 @@ export function StudyToolsDock({
         // Skip complex cross-element ranges gracefully
       }
     }
-  }, [pageHighlights, highlightMeanings, pageKey])
+  }, [pageHighlights, highlightMeanings, pageKey, tool, hlEraserMode])
+
+  // Eraser click-to-remove on highlighted marks + Ctrl+Z / Cmd+Z shortcut for Highlighter & Pen!
+  useEffect(() => {
+    const onDocumentClick = (e: MouseEvent) => {
+      if (tool !== 'highlighter' || !hlEraserMode) return
+      const target = e.target as HTMLElement | null
+      const mark = target?.closest('mark[data-gm-hl]') as HTMLElement | null
+      if (!mark) return
+      const hlId = mark.getAttribute('data-gm-hl')
+      if (!hlId) return
+      e.preventDefault()
+      e.stopPropagation()
+      setHlUndoStack((st) => [...st.slice(-15), pageHighlights])
+      onRemoveHighlight(hlId)
+      setHlFeedback('Grifo apagado! Aperte Ctrl+Z para voltar.')
+      window.setTimeout(() => setHlFeedback(null), 3200)
+    }
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      const isUndoKey = (e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z'
+      if (!isUndoKey) return
+      const activeTag = (document.activeElement?.tagName ?? '').toLowerCase()
+      if (activeTag === 'input' || activeTag === 'textarea' || (document.activeElement as HTMLElement)?.isContentEditable) {
+        return
+      }
+
+      if (tool === 'pen' && strokesRef.current.length > 0) {
+        e.preventDefault()
+        onUpdatePageStrokes(pageKey, strokesRef.current.slice(0, -1))
+        return
+      }
+
+      if (hlUndoStack.length > 0) {
+        e.preventDefault()
+        const prevSnapshot = hlUndoStack[hlUndoStack.length - 1]
+        setHlUndoStack((st) => st.slice(0, -1))
+        onReplacePageHighlights(pageKey, prevSnapshot)
+        setHlFeedback('Última ação desfeita (Ctrl+Z)!')
+        window.setTimeout(() => setHlFeedback(null), 2800)
+        return
+      }
+
+      if (tool === 'highlighter' && pageHighlights.length > 0) {
+        e.preventDefault()
+        setHlUndoStack((st) => [...st.slice(-15), pageHighlights])
+        onRemoveHighlight(pageHighlights[pageHighlights.length - 1].id)
+        setHlFeedback('Último grifo removido (Ctrl+Z)!')
+        window.setTimeout(() => setHlFeedback(null), 2800)
+      }
+    }
+
+    document.addEventListener('click', onDocumentClick, true)
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('click', onDocumentClick, true)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [tool, hlEraserMode, pageHighlights, hlUndoStack, pageKey, onRemoveHighlight, onReplacePageHighlights, onUpdatePageStrokes])
 
   // Watch text selection when Highlighter tool is open
   useEffect(() => {
@@ -288,6 +359,8 @@ export function StudyToolsDock({
       )
       return
     }
+    setHlUndoStack((st) => [...st.slice(-15), pageHighlights])
+    setHlEraserMode(false)
     onAddHighlight({
       pageKey,
       pageLabel,
@@ -298,9 +371,41 @@ export function StudyToolsDock({
     setPendingSelection('')
     setHlFeedback(
       lang === 'pt'
-        ? `Grifado como "${highlightMeanings[hlColor]}" e salvo em Anotações!`
-        : `Highlighted as "${highlightMeanings[hlColor]}" and saved!`,
+        ? `Grifado como "${highlightMeanings[hlColor]}"! (Ctrl+Z para voltar)`
+        : `Highlighted as "${highlightMeanings[hlColor]}"! (Ctrl+Z to undo)`,
     )
+    window.setTimeout(() => setHlFeedback(null), 3200)
+  }
+
+  const handleUndoHighlightClick = () => {
+    if (hlUndoStack.length > 0) {
+      const prevSnapshot = hlUndoStack[hlUndoStack.length - 1]
+      setHlUndoStack((st) => st.slice(0, -1))
+      onReplacePageHighlights(pageKey, prevSnapshot)
+      setHlFeedback('Última ação desfeita!')
+      window.setTimeout(() => setHlFeedback(null), 2600)
+      return
+    }
+    if (pageHighlights.length > 0) {
+      setHlUndoStack((st) => [...st.slice(-15), pageHighlights])
+      onRemoveHighlight(pageHighlights[pageHighlights.length - 1].id)
+      setHlFeedback('Último grifo removido!')
+      window.setTimeout(() => setHlFeedback(null), 2600)
+    }
+  }
+
+  const handleEraseOneHighlight = (id: string) => {
+    setHlUndoStack((st) => [...st.slice(-15), pageHighlights])
+    onRemoveHighlight(id)
+    setHlFeedback('Grifo apagado! Clique em Voltar ou aperte Ctrl+Z se quiser desfazer.')
+    window.setTimeout(() => setHlFeedback(null), 3000)
+  }
+
+  const handleClearAllPageHighlights = () => {
+    if (pageHighlights.length === 0) return
+    setHlUndoStack((st) => [...st.slice(-15), pageHighlights])
+    onReplacePageHighlights(pageKey, [])
+    setHlFeedback('Todos os grifos desta página foram apagados (Ctrl+Z para voltar).')
     window.setTimeout(() => setHlFeedback(null), 3200)
   }
 
@@ -549,7 +654,7 @@ export function StudyToolsDock({
         )}
 
         {tool === 'highlighter' && (
-          <div className={`${popoverPosClass} card p-3.5 shadow-2xl border-[var(--border-strong)] w-[min(340px,calc(100vw-24px))] flex flex-col gap-3`}>
+          <div className={`${popoverPosClass} card p-3.5 shadow-2xl border-[var(--border-strong)] w-[min(360px,calc(100vw-24px))] max-h-[68dvh] overflow-y-auto flex flex-col gap-3`}>
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold flex items-center gap-1.5">
                 <Highlighter className="w-3.5 h-3.5 text-[var(--accent-ochre)]" />
@@ -557,7 +662,10 @@ export function StudyToolsDock({
               </span>
               <button
                 type="button"
-                onClick={() => setTool('none')}
+                onClick={() => {
+                  setHlEraserMode(false)
+                  setTool('none')
+                }}
                 className="px-2 py-1 rounded-lg text-xs text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] inline-flex items-center gap-1 cursor-pointer min-h-[32px]"
               >
                 <X className="w-3.5 h-3.5" />
@@ -566,20 +674,25 @@ export function StudyToolsDock({
             </div>
 
             <p className="text-[11px] text-[var(--text-secondary)]">
-              {lang === 'pt'
-                ? '1) Escolha a cor e significado · 2) Selecione qualquer texto na página · 3) Clique em "Grifar seleção".'
-                : '1) Pick color & meaning · 2) Select text on the page · 3) Tap "Highlight selection".'}
+              {hlEraserMode
+                ? 'Modo borracha ligado: clique em qualquer texto grifado na página (ou na lista abaixo) para apagar.'
+                : lang === 'pt'
+                  ? '1) Escolha a cor · 2) Selecione o texto na página · 3) Clique em "Grifar". Use Borracha ou Ctrl+Z para voltar.'
+                  : '1) Pick color · 2) Select text · 3) Tap Highlight. Use Eraser or Ctrl+Z to undo.'}
             </p>
 
             {/* Color pills with custom meanings */}
             <div className="flex flex-wrap gap-1.5">
               {HIGHLIGHT_PALETTE.map((c) => {
-                const active = hlColor === c.id
+                const active = !hlEraserMode && hlColor === c.id
                 return (
                   <button
                     key={c.id}
                     type="button"
-                    onClick={() => setHlColor(c.id)}
+                    onClick={() => {
+                      setHlEraserMode(false)
+                      setHlColor(c.id)
+                    }}
                     className={`px-2.5 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 border cursor-pointer min-h-[36px] ${
                       active
                         ? 'border-[var(--text-primary)] ring-2 ring-[var(--accent-primary)]/40'
@@ -599,7 +712,7 @@ export function StudyToolsDock({
 
             {/* Active selection CTA */}
             <div className="flex flex-col gap-2">
-              {pendingSelection && (
+              {pendingSelection && !hlEraserMode && (
                 <p className="text-xs italic bg-[var(--bg-subtle)] p-2 rounded-lg line-clamp-2">
                   &ldquo;{pendingSelection}&rdquo;
                 </p>
@@ -626,10 +739,77 @@ export function StudyToolsDock({
                   <span>Cores</span>
                 </button>
               </div>
+
+              {/* Eraser + Undo (Ctrl+Z) + Clear all */}
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setHlEraserMode((v) => !v)}
+                  className={`text-xs min-h-[36px] py-1 px-2.5 rounded-xl font-semibold inline-flex items-center gap-1.5 border cursor-pointer ${
+                    hlEraserMode
+                      ? 'bg-[var(--accent-primary)] text-white dark:text-[#141816] border-[var(--accent-primary)]'
+                      : 'bg-[var(--bg-surface)] text-[var(--text-primary)] border-[var(--border-strong)] hover:bg-[var(--bg-subtle)]'
+                  }`}
+                  aria-pressed={hlEraserMode}
+                >
+                  <Eraser className="w-3.5 h-3.5" />
+                  <span>{hlEraserMode ? 'Borracha ativa' : 'Borracha'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={hlUndoStack.length === 0 && pageHighlights.length === 0}
+                  onClick={handleUndoHighlightClick}
+                  className="btn-secondary text-xs min-h-[36px] py-1 px-2.5 disabled:opacity-40"
+                >
+                  <Undo2 className="w-3.5 h-3.5" />
+                  <span>Voltar (Ctrl+Z)</span>
+                </button>
+
+                {pageHighlights.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleClearAllPageHighlights}
+                    className="btn-ghost text-xs min-h-[36px] py-1 px-2 text-[var(--accent-primary)]"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Apagar todos</span>
+                  </button>
+                )}
+              </div>
             </div>
 
             {hlFeedback && (
               <p className="text-xs font-semibold text-[var(--accent-sage)]">{hlFeedback}</p>
+            )}
+
+            {/* Quick list of highlights on this page with 1-click delete */}
+            {pageHighlights.length > 0 && (
+              <div className="flex flex-col gap-1.5 pt-1 border-t border-[var(--border-subtle)]">
+                <span className="meta-light text-[10px] text-[var(--text-muted)]">
+                  Grifados nesta página ({pageHighlights.length})
+                </span>
+                {pageHighlights.map((hl) => {
+                  const pal = HIGHLIGHT_PALETTE.find((p) => p.id === hl.color) ?? HIGHLIGHT_PALETTE[0]
+                  return (
+                    <div
+                      key={hl.id}
+                      className="rounded-lg px-2.5 py-1.5 text-xs flex items-center justify-between gap-2"
+                      style={{ backgroundColor: pal.bg }}
+                    >
+                      <span className="truncate">&ldquo;{hl.text}&rdquo;</span>
+                      <button
+                        type="button"
+                        onClick={() => handleEraseOneHighlight(hl.id)}
+                        className="px-2 py-0.5 rounded bg-black/10 hover:bg-black/20 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer shrink-0"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                        <span>Apagar</span>
+                      </button>
+                    </div>
+                  )
+                })}
+              </div>
             )}
 
             {/* Edit custom meanings per color */}

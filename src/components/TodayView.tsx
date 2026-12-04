@@ -79,10 +79,10 @@ export function TodayView({
   }
 
   return (
-    <div className="max-w-2xl mx-auto flex flex-col gap-5">
+    <div className="w-full max-w-5xl mx-auto flex flex-col gap-5">
       {/* Cozy Sanctuary Banner Header with Position & Next */}
       <section className="card overflow-hidden">
-        <div className="relative h-28 sm:h-32 bg-[var(--accent-sage-soft)]">
+        <div className="relative h-32 sm:h-44 bg-[var(--accent-sage-soft)]">
           <img
             src="/art/sanctuary-banner.jpg"
             alt=""

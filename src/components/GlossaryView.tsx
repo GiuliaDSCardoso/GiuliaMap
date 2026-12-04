@@ -221,7 +221,7 @@ export function GlossaryView({
   }
 
   return (
-    <div className="max-w-4xl mx-auto flex flex-col gap-5">
+    <div className="w-full max-w-6xl mx-auto flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button type="button" onClick={onBack} className="btn-secondary text-sm">
           <ArrowLeft className="w-4 h-4" />

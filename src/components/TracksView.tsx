@@ -65,7 +65,7 @@ export function TracksView({
   }
 
   return (
-    <div className="max-w-4xl mx-auto flex flex-col gap-6">
+    <div className="w-full max-w-6xl mx-auto flex flex-col gap-6">
       {/* Header + ONE primary colorful button + quick progress summary */}
       <section className="card p-5 sm:p-6 flex flex-col gap-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

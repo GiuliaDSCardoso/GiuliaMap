@@ -93,7 +93,7 @@ export function ModuleDetailView({
   }
 
   return (
-    <article className="max-w-3xl mx-auto flex flex-col gap-6 pb-8">
+    <article className="w-full max-w-5xl mx-auto flex flex-col gap-6 pb-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button type="button" onClick={onBack} className="btn-secondary text-sm">
           <ArrowLeft className="w-4 h-4" />

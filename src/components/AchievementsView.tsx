@@ -113,7 +113,7 @@ export function AchievementsView({
   const overallPct = Math.round((completedCount / ALL_MODULES.length) * 100)
 
   return (
-    <div className="max-w-4xl mx-auto flex flex-col gap-6">
+    <div className="w-full max-w-6xl mx-auto flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs font-mono uppercase tracking-wider text-[var(--text-secondary)]">

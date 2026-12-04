@@ -485,6 +485,16 @@ export default function App() {
     showUndo('Marcação removida.', snapshot)
   }
 
+  const handleReplacePageHighlights = (pageKey: string, nextPageHighlights: PageHighlight[]) => {
+    setProgress((prev) => ({
+      ...prev,
+      highlights: [
+        ...prev.highlights.filter((h) => h.pageKey !== pageKey),
+        ...nextPageHighlights,
+      ],
+    }))
+  }
+
   const handleUpdatePageNotebook = (pageKey: string, pageLabel: string, content: string) => {
     setProgress((prev) => ({
       ...prev,
@@ -850,7 +860,7 @@ export default function App() {
             aria-label="Player contínuo do Spotify"
             className={
               isOnFocusTab
-                ? 'max-w-4xl mx-auto mt-6 card p-4 flex flex-col gap-2'
+                ? 'w-full max-w-6xl mx-auto mt-6 card p-4 flex flex-col gap-2'
                 : spotifyMiniOpen
                   ? 'fixed bottom-34 md:bottom-20 right-3 md:right-6 z-43 w-[min(340px,calc(100vw-24px))] card p-2.5 shadow-2xl border-[var(--border-strong)]'
                   : 'fixed bottom-0 left-0 w-[300px] h-[80px] opacity-0 pointer-events-none -z-10 overflow-hidden'
@@ -929,6 +939,7 @@ export default function App() {
           onUpdateMeaning={handleUpdateHighlightMeaning}
           onAddHighlight={handleAddHighlight}
           onRemoveHighlight={handleRemoveHighlight}
+          onReplacePageHighlights={handleReplacePageHighlights}
           onUpdatePageNotebook={handleUpdatePageNotebook}
           onUpdatePageStrokes={handleUpdatePageStrokes}
           onOpenAllAnnotations={() => navigateTab('annotations')}
