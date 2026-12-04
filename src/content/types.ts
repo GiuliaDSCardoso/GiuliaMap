@@ -170,6 +170,39 @@ export interface FocusAudioPrefs {
   activePlaylistId: string
 }
 
+export type HighlightColorId = 'yellow' | 'blue' | 'pink' | 'green' | 'purple'
+
+export interface PageHighlight {
+  id: string
+  pageKey: string
+  pageLabel: string
+  text: string
+  color: HighlightColorId
+  note?: string
+  createdAt: string
+}
+
+export interface PageNotebookEntry {
+  pageKey: string
+  pageLabel: string
+  content: string
+  updatedAt: string
+}
+
+export interface PenStroke {
+  id: string
+  color: string
+  width: number
+  points: Array<[number, number]>
+}
+
+export interface PomodoroRuntime {
+  mode: 'focus' | 'break'
+  running: boolean
+  endAt: number | null
+  remainingMs: number
+}
+
 export interface ProgressState {
   completedModules: string[]
   completedSubtasks: Record<string, string[]>
@@ -187,5 +220,10 @@ export interface ProgressState {
   articlesRead: string[]
   labProgress: Record<string, LabProgressEntry>
   pomodoroPrefs: PomodoroPrefs
+  pomodoroRuntime?: PomodoroRuntime
   focusAudioPrefs: FocusAudioPrefs
+  highlightMeanings: Record<HighlightColorId, string>
+  highlights: PageHighlight[]
+  pageNotes: Record<string, PageNotebookEntry>
+  pageDrawings: Record<string, PenStroke[]>
 }

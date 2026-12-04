@@ -1,5 +1,6 @@
 import type {
   FocusAudioPrefs,
+  HighlightColorId,
   PomodoroPrefs,
   ProgressState,
   ScheduleConfig,
@@ -7,6 +8,16 @@ import type {
 import { getTodayISO } from './scheduler'
 
 const STORAGE_KEY = 'giuliamap:progress:v1'
+const IDB_NAME = 'giuliamap-persistence'
+const IDB_STORE = 'state'
+
+export const DEFAULT_HIGHLIGHT_MEANINGS: Record<HighlightColorId, string> = {
+  yellow: 'Atenção',
+  blue: 'Pesquisar',
+  pink: 'Dúvida',
+  green: 'Lembrar',
+  purple: 'Ideia de artigo',
+}
 
 export const DEFAULT_POMODORO_PREFS: PomodoroPrefs = {
   focusMin: 25,
@@ -54,6 +65,10 @@ export function createDefaultProgress(): ProgressState {
       favorites: [...DEFAULT_AUDIO_PREFS.favorites],
       savedPlaylists: [...DEFAULT_AUDIO_PREFS.savedPlaylists],
     },
+    highlightMeanings: { ...DEFAULT_HIGHLIGHT_MEANINGS },
+    highlights: [],
+    pageNotes: {},
+    pageDrawings: {},
     scheduleConfig: {
       startDate: getTodayISO(),
       weekdayHours: 2,
@@ -63,64 +78,161 @@ export function createDefaultProgress(): ProgressState {
   }
 }
 
-export function loadProgress(): ProgressState {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return createDefaultProgress()
-    const parsed = JSON.parse(raw) as Partial<ProgressState>
-    const defaults = createDefaultProgress()
-    return {
-      completedModules: Array.isArray(parsed.completedModules) ? parsed.completedModules : [],
-      completedSubtasks:
-        parsed.completedSubtasks && typeof parsed.completedSubtasks === 'object'
-          ? parsed.completedSubtasks
-          : {},
-      learningNotes:
-        parsed.learningNotes && typeof parsed.learningNotes === 'object' ? parsed.learningNotes : {},
-      activeDates: Array.isArray(parsed.activeDates) ? parsed.activeDates : [],
-      pomodoroCount: typeof parsed.pomodoroCount === 'number' ? parsed.pomodoroCount : 0,
-      tourSeen: Boolean(parsed.tourSeen),
-      dismissedTips: Array.isArray(parsed.dismissedTips) ? parsed.dismissedTips : [],
-      language: parsed.language === 'en' ? 'en' : 'pt',
-      points: typeof parsed.points === 'number' ? parsed.points : 0,
-      glossaryStatus:
-        parsed.glossaryStatus && typeof parsed.glossaryStatus === 'object'
-          ? parsed.glossaryStatus
-          : {},
-      glossarySeen: Array.isArray(parsed.glossarySeen) ? parsed.glossarySeen : [],
-      customGlossary: Array.isArray(parsed.customGlossary) ? parsed.customGlossary : [],
-      articlesRead: Array.isArray(parsed.articlesRead) ? parsed.articlesRead : [],
-      labProgress:
-        parsed.labProgress && typeof parsed.labProgress === 'object' ? parsed.labProgress : {},
-      pomodoroPrefs: {
-        ...defaults.pomodoroPrefs,
-        ...(parsed.pomodoroPrefs ?? {}),
-      },
-      focusAudioPrefs: {
-        ...defaults.focusAudioPrefs,
-        ...(parsed.focusAudioPrefs ?? {}),
-        savedPlaylists:
-          Array.isArray(parsed.focusAudioPrefs?.savedPlaylists) &&
-          parsed.focusAudioPrefs.savedPlaylists.length > 0
-            ? parsed.focusAudioPrefs.savedPlaylists
-            : defaults.focusAudioPrefs.savedPlaylists,
-      },
-      scheduleConfig: {
-        ...defaults.scheduleConfig,
-        ...(parsed.scheduleConfig ?? {}),
-      },
-    }
-  } catch {
-    return createDefaultProgress()
+function hydrateState(parsed: Partial<ProgressState>): ProgressState {
+  const defaults = createDefaultProgress()
+  return {
+    completedModules: Array.isArray(parsed.completedModules) ? parsed.completedModules : [],
+    completedSubtasks:
+      parsed.completedSubtasks && typeof parsed.completedSubtasks === 'object'
+        ? parsed.completedSubtasks
+        : {},
+    learningNotes:
+      parsed.learningNotes && typeof parsed.learningNotes === 'object' ? parsed.learningNotes : {},
+    activeDates: Array.isArray(parsed.activeDates) ? parsed.activeDates : [],
+    pomodoroCount: typeof parsed.pomodoroCount === 'number' ? parsed.pomodoroCount : 0,
+    tourSeen: Boolean(parsed.tourSeen),
+    dismissedTips: Array.isArray(parsed.dismissedTips) ? parsed.dismissedTips : [],
+    language: parsed.language === 'en' ? 'en' : 'pt',
+    points: typeof parsed.points === 'number' ? parsed.points : 0,
+    glossaryStatus:
+      parsed.glossaryStatus && typeof parsed.glossaryStatus === 'object'
+        ? parsed.glossaryStatus
+        : {},
+    glossarySeen: Array.isArray(parsed.glossarySeen) ? parsed.glossarySeen : [],
+    customGlossary: Array.isArray(parsed.customGlossary) ? parsed.customGlossary : [],
+    articlesRead: Array.isArray(parsed.articlesRead) ? parsed.articlesRead : [],
+    labProgress:
+      parsed.labProgress && typeof parsed.labProgress === 'object' ? parsed.labProgress : {},
+    pomodoroPrefs: {
+      ...defaults.pomodoroPrefs,
+      ...(parsed.pomodoroPrefs ?? {}),
+    },
+    pomodoroRuntime: parsed.pomodoroRuntime,
+    focusAudioPrefs: {
+      ...defaults.focusAudioPrefs,
+      ...(parsed.focusAudioPrefs ?? {}),
+      savedPlaylists:
+        Array.isArray(parsed.focusAudioPrefs?.savedPlaylists) &&
+        parsed.focusAudioPrefs.savedPlaylists.length > 0
+          ? parsed.focusAudioPrefs.savedPlaylists
+          : defaults.focusAudioPrefs.savedPlaylists,
+    },
+    highlightMeanings: {
+      ...defaults.highlightMeanings,
+      ...(parsed.highlightMeanings ?? {}),
+    },
+    highlights: Array.isArray(parsed.highlights) ? parsed.highlights : [],
+    pageNotes: parsed.pageNotes && typeof parsed.pageNotes === 'object' ? parsed.pageNotes : {},
+    pageDrawings:
+      parsed.pageDrawings && typeof parsed.pageDrawings === 'object' ? parsed.pageDrawings : {},
+    scheduleConfig: {
+      ...defaults.scheduleConfig,
+      ...(parsed.scheduleConfig ?? {}),
+    },
   }
 }
 
-export function saveProgress(state: ProgressState): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
-  } catch {
-    // Ignore storage quota errors silently
+export function loadProgress(): ProgressState {
+  // Try localStorage first, then sessionStorage mirror
+  for (const store of [
+    () => localStorage.getItem(STORAGE_KEY),
+    () => sessionStorage.getItem(STORAGE_KEY),
+  ]) {
+    try {
+      const raw = store()
+      if (raw) {
+        return hydrateState(JSON.parse(raw) as Partial<ProgressState>)
+      }
+    } catch {
+      // Try next storage backend
+    }
   }
+  return createDefaultProgress()
+}
+
+function writeIdbMirror(serialized: string): void {
+  try {
+    if (typeof indexedDB === 'undefined') return
+    const req = indexedDB.open(IDB_NAME, 1)
+    req.onupgradeneeded = () => {
+      if (!req.result.objectStoreNames.contains(IDB_STORE)) {
+        req.result.createObjectStore(IDB_STORE)
+      }
+    }
+    req.onsuccess = () => {
+      try {
+        const tx = req.result.transaction(IDB_STORE, 'readwrite')
+        tx.objectStore(IDB_STORE).put(serialized, STORAGE_KEY)
+      } catch {
+        // ignore
+      }
+    }
+  } catch {
+    // ignore
+  }
+}
+
+export function loadFromIdbMirror(): Promise<ProgressState | null> {
+  return new Promise((resolve) => {
+    try {
+      if (typeof indexedDB === 'undefined') return resolve(null)
+      const req = indexedDB.open(IDB_NAME, 1)
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains(IDB_STORE)) {
+          req.result.createObjectStore(IDB_STORE)
+        }
+      }
+      req.onerror = () => resolve(null)
+      req.onsuccess = () => {
+        try {
+          const tx = req.result.transaction(IDB_STORE, 'readonly')
+          const getReq = tx.objectStore(IDB_STORE).get(STORAGE_KEY)
+          getReq.onsuccess = () => {
+            if (typeof getReq.result === 'string') {
+              try {
+                resolve(hydrateState(JSON.parse(getReq.result) as Partial<ProgressState>))
+                return
+              } catch {
+                // ignore
+              }
+            }
+            resolve(null)
+          }
+          getReq.onerror = () => resolve(null)
+        } catch {
+          resolve(null)
+        }
+      }
+    } catch {
+      resolve(null)
+    }
+  })
+}
+
+export function hasLocalStorageValue(): boolean {
+  try {
+    return Boolean(localStorage.getItem(STORAGE_KEY))
+  } catch {
+    return false
+  }
+}
+
+export function saveProgress(state: ProgressState): boolean {
+  const serialized = JSON.stringify(state)
+  let ok = false
+  try {
+    localStorage.setItem(STORAGE_KEY, serialized)
+    ok = true
+  } catch {
+    // fallback below
+  }
+  try {
+    sessionStorage.setItem(STORAGE_KEY, serialized)
+  } catch {
+    // ignore
+  }
+  writeIdbMirror(serialized)
+  return ok
 }
 
 export function touchActiveToday(dates: string[]): string[] {
@@ -147,7 +259,7 @@ export function getGentleActivityStats(activeDates: string[]): {
 export function exportProgressJSON(state: ProgressState): void {
   const payload = {
     app: 'GiuliaMap',
-    version: 2,
+    version: 3,
     exportedAt: new Date().toISOString(),
     data: state,
   }
@@ -166,33 +278,8 @@ export function parseImportedProgress(jsonText: string): ProgressState {
   if (!source || typeof source !== 'object') {
     throw new Error('Arquivo JSON inválido.')
   }
-  const defaults = createDefaultProgress()
-  return {
-    ...defaults,
+  return hydrateState({
     ...source,
-    completedModules: Array.isArray(source.completedModules)
-      ? source.completedModules.filter((x): x is string => typeof x === 'string')
-      : [],
-    completedSubtasks:
-      source.completedSubtasks && typeof source.completedSubtasks === 'object'
-        ? source.completedSubtasks
-        : {},
-    learningNotes:
-      source.learningNotes && typeof source.learningNotes === 'object' ? source.learningNotes : {},
-    activeDates: Array.isArray(source.activeDates)
-      ? source.activeDates.filter((x): x is string => typeof x === 'string')
-      : [],
-    pomodoroPrefs: {
-      ...defaults.pomodoroPrefs,
-      ...(source.pomodoroPrefs as Partial<PomodoroPrefs> | undefined),
-    },
-    focusAudioPrefs: {
-      ...defaults.focusAudioPrefs,
-      ...(source.focusAudioPrefs as Partial<FocusAudioPrefs> | undefined),
-    },
-    scheduleConfig: {
-      ...defaults.scheduleConfig,
-      ...(source.scheduleConfig as Partial<ScheduleConfig> | undefined),
-    },
-  }
+    scheduleConfig: source.scheduleConfig as ScheduleConfig | undefined,
+  })
 }

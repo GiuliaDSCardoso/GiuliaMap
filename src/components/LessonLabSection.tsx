@@ -273,6 +273,7 @@ export function LessonLabSection({
   const handleCodeChange = (next: string) => {
     setCodeHistory((h) => [...h.slice(-15), code])
     setCode(next)
+    onUpdateLab(moduleId, (prev) => ({ ...prev, editorCode: next }))
   }
 
   const handleUndoCode = () => {

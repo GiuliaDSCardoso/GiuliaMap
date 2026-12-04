@@ -11,17 +11,25 @@ import {
   Volume2,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import type { AppLang, FocusAudioPrefs, PomodoroPrefs, RoadmapModule } from '../content/types'
+import type {
+  AppLang,
+  FocusAudioPrefs,
+  PomodoroPrefs,
+  PomodoroRuntime,
+  RoadmapModule,
+} from '../content/types'
 import { CHIME_OPTIONS, focusAudio, type ChimeSoundId } from '../lib/audioEngine'
 
 interface FloatingPomodoroProps {
   lang: AppLang
   currentModule?: RoadmapModule
   prefs: PomodoroPrefs
+  runtime?: PomodoroRuntime
   audioPrefs: FocusAudioPrefs
   externalOpenSignal?: number
   externalStartBreakSignal?: number
   onUpdatePrefs: (patch: Partial<PomodoroPrefs>) => void
+  onUpdateRuntime: (next: PomodoroRuntime) => void
   onCompleteFocusBlock: () => void
   onOpenFocusArea: () => void
 }
@@ -36,18 +44,32 @@ export function FloatingPomodoro({
   lang,
   currentModule,
   prefs,
+  runtime,
   audioPrefs,
   externalOpenSignal,
   externalStartBreakSignal,
   onUpdatePrefs,
+  onUpdateRuntime,
   onCompleteFocusBlock,
   onOpenFocusArea,
 }: FloatingPomodoroProps) {
   const [expanded, setExpanded] = useState(false)
-  const [mode, setMode] = useState<'focus' | 'break'>('focus')
-  const [running, setRunning] = useState(false)
-  const [endAt, setEndAt] = useState<number | null>(null)
-  const [remainingMs, setRemainingMs] = useState(prefs.focusMin * 60 * 1000)
+  const [mode, setMode] = useState<'focus' | 'break'>(() => runtime?.mode ?? 'focus')
+  const [running, setRunning] = useState<boolean>(() =>
+    Boolean(runtime?.running && runtime.endAt && runtime.endAt > Date.now()),
+  )
+  const [endAt, setEndAt] = useState<number | null>(() =>
+    runtime?.running && runtime.endAt && runtime.endAt > Date.now() ? runtime.endAt : null,
+  )
+  const [remainingMs, setRemainingMs] = useState<number>(() => {
+    if (runtime?.running && runtime.endAt) {
+      return Math.max(0, runtime.endAt - Date.now())
+    }
+    if (runtime && typeof runtime.remainingMs === 'number' && runtime.remainingMs > 0) {
+      return runtime.remainingMs
+    }
+    return prefs.focusMin * 60 * 1000
+  })
   const [alerting, setAlerting] = useState(false)
   const [notifPerm, setNotifPerm] = useState<NotificationPermission | 'unsupported'>(() =>
     typeof window !== 'undefined' && 'Notification' in window
@@ -60,9 +82,10 @@ export function FloatingPomodoro({
   const [pos, setPos] = useState<{ x: number; y: number }>(() => {
     if (prefs.customPos) return prefs.customPos
     if (typeof window !== 'undefined') {
+      const isMobile = window.innerWidth < 768
       return {
         x: Math.max(12, window.innerWidth - 156),
-        y: Math.max(76, window.innerHeight - 138),
+        y: isMobile ? 70 : Math.max(76, window.innerHeight - 138),
       }
     }
     return { x: 16, y: 80 }
@@ -185,9 +208,11 @@ export function FloatingPomodoro({
       remainingMs > 1000
         ? remainingMs
         : (mode === 'focus' ? prefs.focusMin : prefs.breakMin) * 60 * 1000
+    const nextEnd = Date.now() + duration
     setRemainingMs(duration)
-    setEndAt(Date.now() + duration)
+    setEndAt(nextEnd)
     setRunning(true)
+    onUpdateRuntime({ mode, running: true, endAt: nextEnd, remainingMs: duration })
 
     if (mode === 'focus' && prefs.autoStartNoise) {
       const targetNoise = audioPrefs.lastNoiseA || 'brown'
@@ -197,27 +222,31 @@ export function FloatingPomodoro({
   }
 
   const pauseTimer = () => {
-    if (endAt) {
-      setRemainingMs(Math.max(0, endAt - Date.now()))
-    }
+    const left = endAt ? Math.max(0, endAt - Date.now()) : remainingMs
+    setRemainingMs(left)
     setRunning(false)
     setEndAt(null)
+    onUpdateRuntime({ mode, running: false, endAt: null, remainingMs: left })
   }
 
   const resetTimer = () => {
+    const ms = (mode === 'focus' ? prefs.focusMin : prefs.breakMin) * 60 * 1000
     setRunning(false)
     setEndAt(null)
     setAlerting(false)
-    setRemainingMs((mode === 'focus' ? prefs.focusMin : prefs.breakMin) * 60 * 1000)
+    setRemainingMs(ms)
+    onUpdateRuntime({ mode, running: false, endAt: null, remainingMs: ms })
   }
 
   const skipPhase = () => {
     const nextMode = mode === 'focus' ? 'break' : 'focus'
+    const ms = (nextMode === 'focus' ? prefs.focusMin : prefs.breakMin) * 60 * 1000
     setMode(nextMode)
     setRunning(false)
     setEndAt(null)
     setAlerting(false)
-    setRemainingMs((nextMode === 'focus' ? prefs.focusMin : prefs.breakMin) * 60 * 1000)
+    setRemainingMs(ms)
+    onUpdateRuntime({ mode: nextMode, running: false, endAt: null, remainingMs: ms })
   }
 
   const requestNotificationPermission = async () => {

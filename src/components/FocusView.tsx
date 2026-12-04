@@ -478,18 +478,12 @@ export function FocusView({
           })}
         </div>
 
-        {/* Official Spotify Embed iframe (zero secret keys!) */}
-        <div className="rounded-2xl overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-elevated)]">
-          <iframe
-            title="Player Spotify para estudos"
-            src={`https://open.spotify.com/embed/playlist/${audioPrefs.activePlaylistId}?utm_source=generator`}
-            width="100%"
-            height="352"
-            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-            loading="lazy"
-            style={{ border: 0 }}
-          />
-        </div>
+        {/* Note: The actual Spotify iframe lives persistently at the root of App so music NEVER stops when changing pages! */}
+        <p className="text-xs font-medium text-[var(--accent-sage)]">
+          {lang === 'pt'
+            ? '✓ Player contínuo ativo abaixo: a música continua tocando mesmo quando você abre uma lição ou muda de tela.'
+            : '✓ Continuous player active below: music keeps playing even when you open a lesson or switch tabs.'}
+        </p>
 
         {/* Paste your own Spotify playlist link */}
         <form onSubmit={handleSavePlaylist} className="card-subtle p-4 flex flex-col gap-3">

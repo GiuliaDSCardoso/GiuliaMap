@@ -4,18 +4,23 @@ import {
   Languages,
   Map,
   Moon,
+  Music,
+  NotebookPen,
   Sun,
   Timer,
   User,
+  X,
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AchievementsView } from './components/AchievementsView'
+import { AnnotationsView } from './components/AnnotationsView'
 import { FloatingPomodoro } from './components/FloatingPomodoro'
 import { FocusView } from './components/FocusView'
 import { GlossaryProvider } from './components/GlossaryContext'
 import { GlossaryView } from './components/GlossaryView'
 import { ModuleDetailView } from './components/ModuleDetailView'
 import { ProfileView } from './components/ProfileView'
+import { StudyToolsDock } from './components/StudyToolsDock'
 import { TodayView } from './components/TodayView'
 import { TracksView } from './components/TracksView'
 import { UndoToast, type UndoNotice } from './components/UndoToast'
@@ -24,16 +29,26 @@ import { MODULES_BY_ID } from './content/tracks'
 import type {
   FocusAudioPrefs,
   GlossaryEntry,
+  HighlightColorId,
   LabProgressEntry,
+  PageHighlight,
+  PenStroke,
   PomodoroPrefs,
+  PomodoroRuntime,
   ProgressState,
   ScheduleConfig,
 } from './content/types'
 import { t } from './lib/i18n'
 import { buildYearSchedule, getTodayISO, getTodayScheduledDay } from './lib/scheduler'
-import { loadProgress, saveProgress, touchActiveToday } from './lib/storage'
+import {
+  hasLocalStorageValue,
+  loadFromIdbMirror,
+  loadProgress,
+  saveProgress,
+  touchActiveToday,
+} from './lib/storage'
 
-type Tab = 'today' | 'tracks' | 'focus' | 'achievements' | 'profile'
+type Tab = 'today' | 'tracks' | 'focus' | 'annotations' | 'achievements' | 'profile'
 
 interface RouteState {
   tab: Tab
@@ -51,6 +66,7 @@ function parseHash(): RouteState {
   if (hash === 'glossario') return { tab: 'tracks', glossaryOpen: true, originTab: 'tracks' }
   if (hash === 'trilhas') return { tab: 'tracks' }
   if (hash === 'foco') return { tab: 'focus' }
+  if (hash === 'anotacoes') return { tab: 'annotations' }
   if (hash === 'conquistas') return { tab: 'achievements' }
   if (hash === 'eu' || hash === 'plano') return { tab: 'profile' }
   return { tab: 'today' }
@@ -65,11 +81,13 @@ const DEFAULT_LAB: LabProgressEntry = {
 
 export default function App() {
   const [route, setRoute] = useState<RouteState>(() => parseHash())
-  const [progress, setProgress] = useState<ProgressState>(() => loadProgress())
+  const [progress, setProgressState] = useState<ProgressState>(() => loadProgress())
   const [undoNotice, setUndoNotice] = useState<UndoNotice | null>(null)
   const [pomodoroOpenSignal, setPomodoroOpenSignal] = useState(0)
   const [pomodoroBreakSignal, setPomodoroBreakSignal] = useState(0)
+  const [spotifyMiniOpen, setSpotifyMiniOpen] = useState(false)
   const undoTimerRef = useRef<number | null>(null)
+  const latestProgressRef = useRef<ProgressState>(progress)
 
   const [isDark, setIsDark] = useState<boolean>(() =>
     document.documentElement.classList.contains('dark'),
@@ -77,9 +95,45 @@ export default function App() {
 
   const lang = progress.language
 
+  // Synchronous state updater: saves to localStorage + sessionStorage + IndexedDB IMMEDIATELY
+  const setProgress = useCallback(
+    (updater: ProgressState | ((prev: ProgressState) => ProgressState)) => {
+      setProgressState((prev) => {
+        const next = typeof updater === 'function' ? updater(prev) : updater
+        latestProgressRef.current = next
+        saveProgress(next)
+        return next
+      })
+    },
+    [],
+  )
+
+  // Recover from IndexedDB mirror if localStorage was wiped on reload
   useEffect(() => {
-    saveProgress(progress)
-  }, [progress])
+    if (hasLocalStorageValue()) return
+    let active = true
+    loadFromIdbMirror().then((restored) => {
+      if (active && restored) {
+        latestProgressRef.current = restored
+        setProgressState(restored)
+        saveProgress(restored)
+      }
+    })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  // Guaranteed final synchronous flush before reload / tab close
+  useEffect(() => {
+    const flush = () => saveProgress(latestProgressRef.current)
+    window.addEventListener('beforeunload', flush)
+    window.addEventListener('pagehide', flush)
+    return () => {
+      window.removeEventListener('beforeunload', flush)
+      window.removeEventListener('pagehide', flush)
+    }
+  }, [])
 
   useEffect(() => {
     document.documentElement.lang = lang === 'en' ? 'en' : 'pt-BR'
@@ -98,17 +152,20 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHashChange)
   }, [])
 
-  const showUndo = useCallback((message: string, previousState: ProgressState) => {
-    if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current)
-    setUndoNotice({
-      id: Date.now(),
-      message,
-      onUndo: () => setProgress(previousState),
-    })
-    undoTimerRef.current = window.setTimeout(() => {
-      setUndoNotice(null)
-    }, 6500)
-  }, [])
+  const showUndo = useCallback(
+    (message: string, previousState: ProgressState) => {
+      if (undoTimerRef.current) window.clearTimeout(undoTimerRef.current)
+      setUndoNotice({
+        id: Date.now(),
+        message,
+        onUndo: () => setProgress(previousState),
+      })
+      undoTimerRef.current = window.setTimeout(() => {
+        setUndoNotice(null)
+      }, 6500)
+    },
+    [setProgress],
+  )
 
   const toggleTheme = () => {
     setIsDark((prev) => {
@@ -130,24 +187,29 @@ export default function App() {
     }))
   }
 
-  const navItems: Array<{ id: Tab; label: string; icon: typeof Compass; hash: string }> = [
+  const desktopNavItems: Array<{ id: Tab; label: string; icon: typeof Compass; hash: string }> = [
     { id: 'today', label: t(lang, 'navToday'), icon: Compass, hash: '#hoje' },
     { id: 'tracks', label: t(lang, 'navTracks'), icon: Map, hash: '#trilhas' },
     { id: 'focus', label: t(lang, 'navFocus'), icon: Timer, hash: '#foco' },
+    { id: 'annotations', label: lang === 'pt' ? 'Anotações' : 'Notes', icon: NotebookPen, hash: '#anotacoes' },
     { id: 'achievements', label: t(lang, 'navAchievements'), icon: Award, hash: '#conquistas' },
     { id: 'profile', label: t(lang, 'navMe'), icon: User, hash: '#eu' },
   ]
+
+  // Mobile bottom bar stays clean with 5 comfortable items (Anotações directly visible!)
+  const mobileNavItems = desktopNavItems.filter((item) => item.id !== 'achievements')
 
   const backLabels: Record<Tab, string> = {
     today: lang === 'pt' ? 'Voltar para Hoje' : 'Back to Today',
     tracks: lang === 'pt' ? 'Voltar para Trilhas' : 'Back to Tracks',
     focus: lang === 'pt' ? 'Voltar para Foco' : 'Back to Focus',
+    annotations: lang === 'pt' ? 'Voltar para Anotações' : 'Back to Notes',
     achievements: lang === 'pt' ? 'Voltar para Conquistas' : 'Back to Badges',
     profile: lang === 'pt' ? 'Voltar para Eu' : 'Back to Me',
   }
 
   const navigateTab = (tab: Tab) => {
-    const item = navItems.find((n) => n.id === tab)
+    const item = desktopNavItems.find((n) => n.id === tab)
     if (item) window.location.hash = item.hash
     setRoute({ tab })
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -166,6 +228,23 @@ export default function App() {
     window.location.hash = '#glossario'
     setRoute({ tab: origin, glossaryOpen: true, originTab: origin })
     window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const navigateToPageKey = (pageKey: string) => {
+    if (pageKey.startsWith('#modulo/')) {
+      openModule(pageKey.slice('#modulo/'.length))
+      return
+    }
+    if (pageKey === '#glossario') {
+      openGlossary()
+      return
+    }
+    if (pageKey === '#trilhas') return navigateTab('tracks')
+    if (pageKey === '#foco') return navigateTab('focus')
+    if (pageKey === '#anotacoes') return navigateTab('annotations')
+    if (pageKey === '#conquistas') return navigateTab('achievements')
+    if (pageKey === '#eu') return navigateTab('profile')
+    navigateTab('today')
   }
 
   const closeSubView = () => {
@@ -191,17 +270,17 @@ export default function App() {
     : undefined
 
   const handleToggleModuleComplete = (moduleId: string) => {
-    const snapshot = progress
-    const exists = progress.completedModules.includes(moduleId)
+    const snapshot = latestProgressRef.current
+    const exists = snapshot.completedModules.includes(moduleId)
     const completedModules = exists
-      ? progress.completedModules.filter((id) => id !== moduleId)
-      : [...progress.completedModules, moduleId]
+      ? snapshot.completedModules.filter((id) => id !== moduleId)
+      : [...snapshot.completedModules, moduleId]
 
     setProgress({
-      ...progress,
+      ...snapshot,
       completedModules,
-      points: exists ? Math.max(0, progress.points - 5) : progress.points + 5,
-      activeDates: exists ? progress.activeDates : touchActiveToday(progress.activeDates),
+      points: exists ? Math.max(0, snapshot.points - 5) : snapshot.points + 5,
+      activeDates: exists ? snapshot.activeDates : touchActiveToday(snapshot.activeDates),
     })
     showUndo(
       exists
@@ -216,19 +295,19 @@ export default function App() {
   }
 
   const handleToggleSubtask = (moduleId: string, subtaskKey: string) => {
-    const snapshot = progress
-    const list = progress.completedSubtasks[moduleId] ?? []
+    const snapshot = latestProgressRef.current
+    const list = snapshot.completedSubtasks[moduleId] ?? []
     const exists = list.includes(subtaskKey)
     const nextList = exists ? list.filter((k) => k !== subtaskKey) : [...list, subtaskKey]
 
     setProgress({
-      ...progress,
+      ...snapshot,
       completedSubtasks: {
-        ...progress.completedSubtasks,
+        ...snapshot.completedSubtasks,
         [moduleId]: nextList,
       },
-      points: exists ? progress.points : progress.points + 2,
-      activeDates: exists ? progress.activeDates : touchActiveToday(progress.activeDates),
+      points: exists ? snapshot.points : snapshot.points + 2,
+      activeDates: exists ? snapshot.activeDates : touchActiveToday(snapshot.activeDates),
     })
 
     if (subtaskKey === 'missao') {
@@ -248,10 +327,7 @@ export default function App() {
   const handleUpdateLearningNote = (moduleId: string, text: string) => {
     setProgress((prev) => ({
       ...prev,
-      learningNotes: {
-        ...prev.learningNotes,
-        [moduleId]: text,
-      },
+      learningNotes: { ...prev.learningNotes, [moduleId]: text },
       activeDates: text.trim() ? touchActiveToday(prev.activeDates) : prev.activeDates,
     }))
   }
@@ -287,50 +363,56 @@ export default function App() {
         const current = prev.labProgress[moduleId] ?? { ...DEFAULT_LAB }
         return {
           ...prev,
-          labProgress: {
-            ...prev.labProgress,
-            [moduleId]: updater(current),
-          },
+          labProgress: { ...prev.labProgress, [moduleId]: updater(current) },
           points: prev.points + pointsDelta,
           activeDates: touchActiveToday(prev.activeDates),
         }
       })
     },
-    [],
+    [setProgress],
   )
 
-  const handleGlossarySeen = useCallback((termId: string) => {
-    setProgress((prev) =>
-      prev.glossarySeen.includes(termId)
-        ? prev
-        : { ...prev, glossarySeen: [...prev.glossarySeen, termId] },
-    )
-  }, [])
+  const handleGlossarySeen = useCallback(
+    (termId: string) => {
+      setProgress((prev) =>
+        prev.glossarySeen.includes(termId)
+          ? prev
+          : { ...prev, glossarySeen: [...prev.glossarySeen, termId] },
+      )
+    },
+    [setProgress],
+  )
 
-  const handleGlossaryLearned = useCallback((termId: string) => {
-    setProgress((prev) => {
-      const already = prev.glossaryStatus[termId] === 'learned'
-      return {
+  const handleGlossaryLearned = useCallback(
+    (termId: string) => {
+      setProgress((prev) => {
+        const already = prev.glossaryStatus[termId] === 'learned'
+        return {
+          ...prev,
+          glossaryStatus: { ...prev.glossaryStatus, [termId]: 'learned' },
+          glossarySeen: prev.glossarySeen.includes(termId)
+            ? prev.glossarySeen
+            : [...prev.glossarySeen, termId],
+          points: already ? prev.points : prev.points + 1,
+          activeDates: touchActiveToday(prev.activeDates),
+        }
+      })
+    },
+    [setProgress],
+  )
+
+  const handleGlossaryDoubt = useCallback(
+    (termId: string) => {
+      setProgress((prev) => ({
         ...prev,
-        glossaryStatus: { ...prev.glossaryStatus, [termId]: 'learned' },
+        glossaryStatus: { ...prev.glossaryStatus, [termId]: 'doubt' },
         glossarySeen: prev.glossarySeen.includes(termId)
           ? prev.glossarySeen
           : [...prev.glossarySeen, termId],
-        points: already ? prev.points : prev.points + 1,
-        activeDates: touchActiveToday(prev.activeDates),
-      }
-    })
-  }, [])
-
-  const handleGlossaryDoubt = useCallback((termId: string) => {
-    setProgress((prev) => ({
-      ...prev,
-      glossaryStatus: { ...prev.glossaryStatus, [termId]: 'doubt' },
-      glossarySeen: prev.glossarySeen.includes(termId)
-        ? prev.glossarySeen
-        : [...prev.glossarySeen, termId],
-    }))
-  }, [])
+      }))
+    },
+    [setProgress],
+  )
 
   const handleAddCustomTerm = (entry: GlossaryEntry) => {
     setProgress((prev) => ({
@@ -354,6 +436,10 @@ export default function App() {
     }))
   }
 
+  const handleUpdatePomodoroRuntime = (next: PomodoroRuntime) => {
+    setProgress((prev) => ({ ...prev, pomodoroRuntime: next }))
+  }
+
   const handleUpdateAudioPrefs = (patch: Partial<FocusAudioPrefs>) => {
     setProgress((prev) => ({
       ...prev,
@@ -361,11 +447,72 @@ export default function App() {
     }))
   }
 
-  const handleReorganizeFromToday = () => {
-    const snapshot = progress
+  // Study tools handlers (Highlights, Meanings, Page Notebook, Pen Strokes)
+  const handleUpdateHighlightMeaning = (color: HighlightColorId, label: string) => {
+    setProgress((prev) => ({
+      ...prev,
+      highlightMeanings: { ...prev.highlightMeanings, [color]: label },
+    }))
+  }
+
+  const handleAddHighlight = (hl: Omit<PageHighlight, 'id' | 'createdAt'>) => {
+    const newHl: PageHighlight = {
+      ...hl,
+      id: `hl-${Date.now()}`,
+      createdAt: new Date().toISOString(),
+    }
+    setProgress((prev) => ({
+      ...prev,
+      highlights: [...prev.highlights, newHl],
+      points: prev.points + 1,
+      activeDates: touchActiveToday(prev.activeDates),
+    }))
+  }
+
+  const handleUpdateHighlightNote = (id: string, note: string) => {
+    setProgress((prev) => ({
+      ...prev,
+      highlights: prev.highlights.map((h) => (h.id === id ? { ...h, note } : h)),
+    }))
+  }
+
+  const handleRemoveHighlight = (id: string) => {
+    const snapshot = latestProgressRef.current
     setProgress({
-      ...progress,
-      scheduleConfig: { ...progress.scheduleConfig, replanAnchorDate: getTodayISO() },
+      ...snapshot,
+      highlights: snapshot.highlights.filter((h) => h.id !== id),
+    })
+    showUndo('Marcação removida.', snapshot)
+  }
+
+  const handleUpdatePageNotebook = (pageKey: string, pageLabel: string, content: string) => {
+    setProgress((prev) => ({
+      ...prev,
+      pageNotes: {
+        ...prev.pageNotes,
+        [pageKey]: {
+          pageKey,
+          pageLabel,
+          content,
+          updatedAt: new Date().toISOString(),
+        },
+      },
+      activeDates: content.trim() ? touchActiveToday(prev.activeDates) : prev.activeDates,
+    }))
+  }
+
+  const handleUpdatePageStrokes = (pageKey: string, strokes: PenStroke[]) => {
+    setProgress((prev) => ({
+      ...prev,
+      pageDrawings: { ...prev.pageDrawings, [pageKey]: strokes },
+    }))
+  }
+
+  const handleReorganizeFromToday = () => {
+    const snapshot = latestProgressRef.current
+    setProgress({
+      ...snapshot,
+      scheduleConfig: { ...snapshot.scheduleConfig, replanAnchorDate: getTodayISO() },
     })
     showUndo(
       lang === 'pt'
@@ -385,16 +532,49 @@ export default function App() {
   }
 
   const activeModule = route.moduleId ? MODULES_BY_ID[route.moduleId] : undefined
-  const scopeKey = route.glossaryOpen
-    ? `glossary-${lang}`
+
+  // Unique per-page key & readable label for the Floating Study Toolkit (Pen, Highlighter, Notebook)
+  const currentPageKey = route.glossaryOpen
+    ? '#glossario'
     : activeModule
-      ? `mod-${activeModule.id}-${lang}`
-      : `tab-${route.tab}-${lang}`
+      ? `#modulo/${activeModule.id}`
+      : route.tab === 'tracks'
+        ? '#trilhas'
+        : route.tab === 'focus'
+          ? '#foco'
+          : route.tab === 'annotations'
+            ? '#anotacoes'
+            : route.tab === 'achievements'
+              ? '#conquistas'
+              : route.tab === 'profile'
+                ? '#eu'
+                : '#hoje'
+
+  const currentPageLabel = route.glossaryOpen
+    ? 'Meu glossário'
+    : activeModule
+      ? `Módulo ${activeModule.id} · ${activeModule.titulo}`
+      : route.tab === 'tracks'
+        ? 'Trilhas'
+        : route.tab === 'focus'
+          ? 'Área de Foco'
+          : route.tab === 'annotations'
+            ? 'Anotações'
+            : route.tab === 'achievements'
+              ? 'Conquistas'
+              : route.tab === 'profile'
+                ? 'Meu espaço (Eu)'
+                : 'Tela Hoje'
+
+  const isOnFocusTab = !activeModule && !route.glossaryOpen && route.tab === 'focus'
+  const pageHighlights = progress.highlights.filter((h) => h.pageKey === currentPageKey)
+  const pageNotebook = progress.pageNotes[currentPageKey]
+  const pageStrokes = progress.pageDrawings[currentPageKey] ?? []
 
   return (
     <GlossaryProvider
       lang={lang}
-      scopeKey={scopeKey}
+      scopeKey={`${currentPageKey}-${lang}`}
       customEntries={progress.customGlossary}
       glossaryStatus={progress.glossaryStatus}
       onMarkSeen={handleGlossarySeen}
@@ -419,7 +599,7 @@ export default function App() {
             color: 'var(--sidebar-text)',
           }}
         >
-          <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-5">
             <button
               type="button"
               onClick={() => navigateTab('today')}
@@ -440,8 +620,8 @@ export default function App() {
               </div>
             </button>
 
-            <nav aria-label="Navegação principal" className="flex flex-col gap-1.5">
-              {navItems.map(({ id, label, icon: Icon }) => {
+            <nav aria-label="Navegação principal" className="flex flex-col gap-1">
+              {desktopNavItems.map(({ id, label, icon: Icon }) => {
                 const active = !activeModule && !route.glossaryOpen && route.tab === id
                 return (
                   <button
@@ -449,7 +629,7 @@ export default function App() {
                     type="button"
                     onClick={() => navigateTab(id)}
                     aria-current={active ? 'page' : undefined}
-                    className="w-full min-h-[46px] px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-sm font-bold cursor-pointer transition-colors"
+                    className="w-full min-h-[44px] px-3.5 py-2 rounded-xl flex items-center gap-3 text-sm font-bold cursor-pointer transition-colors"
                     style={
                       active
                         ? {
@@ -467,13 +647,18 @@ export default function App() {
             </nav>
           </div>
 
-          <div className="flex flex-col gap-2.5">
-            <div className="rounded-xl p-3 bg-white/10 text-xs leading-relaxed">
-              <span className="meta-light text-[10px] opacity-80 block mb-1">
-                {t(lang, 'gentleReminderTitle')}
-              </span>
-              {t(lang, 'gentleReminderBody')}
-            </div>
+          <div className="flex flex-col gap-2">
+            {/* 1-tap peek at persistent Spotify mini-player from ANY page */}
+            {!isOnFocusTab && (
+              <button
+                type="button"
+                onClick={() => setSpotifyMiniOpen((v) => !v)}
+                className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 flex items-center justify-center gap-2 text-xs font-semibold cursor-pointer transition-colors"
+              >
+                <Music className="w-3.5 h-3.5" />
+                <span>{spotifyMiniOpen ? 'Esconder Spotify' : 'Player Spotify'}</span>
+              </button>
+            )}
 
             <div className="grid grid-cols-2 gap-1.5">
               <button
@@ -498,7 +683,7 @@ export default function App() {
           </div>
         </aside>
 
-        {/* Mobile Top Bar — 1-tap labeled Theme + 1-tap Translate! */}
+        {/* Mobile Top Bar */}
         <header className="md:hidden sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-page)]/95 backdrop-blur-md">
           <div className="px-3.5 h-15 flex items-center justify-between gap-2">
             <button
@@ -516,17 +701,29 @@ export default function App() {
                   GiuliaMap
                 </span>
                 <span className="meta-light text-[9px] text-[var(--text-muted)]">
-                  {progress.points} {t(lang, 'points')} · {t(lang, 'autoSaved')}
+                  {progress.points} {t(lang, 'points')}
                 </span>
               </div>
             </button>
 
             <div className="flex items-center gap-1.5">
+              {!isOnFocusTab && (
+                <button
+                  type="button"
+                  onClick={() => setSpotifyMiniOpen((v) => !v)}
+                  className="btn-secondary px-2 py-1.5 min-h-[40px] text-xs"
+                  aria-label="Abrir mini player Spotify"
+                >
+                  <Music className="w-3.5 h-3.5 text-[var(--accent-sage)]" />
+                  <span>Som</span>
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={toggleLanguage}
                 aria-label={t(lang, 'translateLabel')}
-                className="btn-secondary px-2.5 py-1.5 min-h-[40px] text-xs"
+                className="btn-secondary px-2 py-1.5 min-h-[40px] text-xs"
               >
                 <Languages className="w-3.5 h-3.5 text-[var(--accent-slate)]" />
                 <span>{lang === 'pt' ? 'EN' : 'PT'}</span>
@@ -535,7 +732,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={toggleTheme}
-                className="btn-secondary px-2.5 py-1.5 min-h-[40px] text-xs"
+                className="btn-secondary px-2 py-1.5 min-h-[40px] text-xs"
                 aria-label={isDark ? t(lang, 'lightMode') : t(lang, 'darkMode')}
               >
                 {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
@@ -546,7 +743,7 @@ export default function App() {
         </header>
 
         {/* Main Content */}
-        <main id="main-content" className="flex-1 px-4 sm:px-6 lg:px-8 pt-5 sm:pt-7 pb-32 md:pb-16">
+        <main id="main-content" className="flex-1 px-4 sm:px-6 lg:px-8 pt-5 sm:pt-7 pb-36 md:pb-24">
           {route.glossaryOpen ? (
             <GlossaryView
               lang={lang}
@@ -612,6 +809,17 @@ export default function App() {
               onOpenFloatingPomodoro={() => setPomodoroOpenSignal((n) => n + 1)}
               onOpenModule={openModule}
             />
+          ) : route.tab === 'annotations' ? (
+            <AnnotationsView
+              lang={lang}
+              progress={progress}
+              onNavigateToPage={navigateToPageKey}
+              onUpdateMeaning={handleUpdateHighlightMeaning}
+              onUpdateHighlightNote={handleUpdateHighlightNote}
+              onRemoveHighlight={handleRemoveHighlight}
+              onClearPageStrokes={(pk) => handleUpdatePageStrokes(pk, [])}
+              onGoToday={() => navigateTab('today')}
+            />
           ) : route.tab === 'achievements' ? (
             <AchievementsView
               progress={progress}
@@ -634,15 +842,58 @@ export default function App() {
               onGoToday={() => navigateTab('today')}
             />
           )}
+
+          {/* PERSISTENT SPOTIFY PLAYER — NEVER unmounts across page transitions!
+              On Foco tab: displayed cleanly at full width (352px).
+              On other tabs: stays mounted in the exact same DOM node so audio NEVER stops! */}
+          <div
+            aria-label="Player contínuo do Spotify"
+            className={
+              isOnFocusTab
+                ? 'max-w-4xl mx-auto mt-6 card p-4 flex flex-col gap-2'
+                : spotifyMiniOpen
+                  ? 'fixed bottom-34 md:bottom-20 right-3 md:right-6 z-43 w-[min(340px,calc(100vw-24px))] card p-2.5 shadow-2xl border-[var(--border-strong)]'
+                  : 'fixed bottom-0 left-0 w-[300px] h-[80px] opacity-0 pointer-events-none -z-10 overflow-hidden'
+            }
+          >
+            <div
+              className={
+                !isOnFocusTab && spotifyMiniOpen
+                  ? 'flex items-center justify-between px-1 pb-1.5'
+                  : 'hidden'
+              }
+            >
+              <span className="text-xs font-bold flex items-center gap-1.5">
+                <Music className="w-3.5 h-3.5 text-[var(--accent-sage)]" />
+                <span>Spotify contínuo</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setSpotifyMiniOpen(false)}
+                className="px-2 py-0.5 rounded-md text-xs text-[var(--text-muted)] hover:bg-[var(--bg-subtle)] inline-flex items-center gap-1 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+                <span>Minimizar</span>
+              </button>
+            </div>
+            <iframe
+              key="persistent-spotify-iframe"
+              title="Player Spotify contínuo para estudos"
+              src={`https://open.spotify.com/embed/playlist/${progress.focusAudioPrefs.activePlaylistId}?utm_source=generator`}
+              width="100%"
+              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+              style={{ border: 0, borderRadius: '12px', height: isOnFocusTab ? '352px' : '80px' }}
+            />
+          </div>
         </main>
 
-        {/* Mobile Fixed Bottom Bar — EXACT same 5 items in EXACT same order */}
+        {/* Mobile Fixed Bottom Bar — 5 items including Anotações! */}
         <nav
           aria-label="Menu inferior"
           className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-md"
         >
           <div className="grid grid-cols-5 px-1 py-1.5 gap-0.5">
-            {navItems.map(({ id, label, icon: Icon }) => {
+            {mobileNavItems.map(({ id, label, icon: Icon }) => {
               const active = !activeModule && !route.glossaryOpen && route.tab === id
               return (
                 <button
@@ -664,15 +915,34 @@ export default function App() {
           </div>
         </nav>
 
+        {/* Floating Study Toolkit per page (Caneta, Marca-texto com significado, Caderno) */}
+        <StudyToolsDock
+          lang={lang}
+          pageKey={currentPageKey}
+          pageLabel={currentPageLabel}
+          highlightMeanings={progress.highlightMeanings}
+          pageHighlights={pageHighlights}
+          pageNotebook={pageNotebook}
+          pageStrokes={pageStrokes}
+          onUpdateMeaning={handleUpdateHighlightMeaning}
+          onAddHighlight={handleAddHighlight}
+          onRemoveHighlight={handleRemoveHighlight}
+          onUpdatePageNotebook={handleUpdatePageNotebook}
+          onUpdatePageStrokes={handleUpdatePageStrokes}
+          onOpenAllAnnotations={() => navigateTab('annotations')}
+        />
+
         {/* Global Draggable Floating Pomodoro across ALL pages */}
         <FloatingPomodoro
           lang={lang}
           currentModule={activeModule ?? todayModule}
           prefs={progress.pomodoroPrefs}
+          runtime={progress.pomodoroRuntime}
           audioPrefs={progress.focusAudioPrefs}
           externalOpenSignal={pomodoroOpenSignal}
           externalStartBreakSignal={pomodoroBreakSignal}
           onUpdatePrefs={handleUpdatePomodoroPrefs}
+          onUpdateRuntime={handleUpdatePomodoroRuntime}
           onCompleteFocusBlock={handlePomodoroComplete}
           onOpenFocusArea={() => navigateTab('focus')}
         />
